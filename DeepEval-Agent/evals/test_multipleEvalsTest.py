@@ -1,7 +1,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from deepeval.metrics import PromptAlignmentMetric
+from deepeval.metrics import PromptAlignmentMetric, StepEfficiencyMetric
 from deepeval.dataset import EvaluationDataset, Golden
 from deepeval.tracing import observe
 from deepeval.tracing.context import update_current_trace
@@ -12,6 +12,8 @@ from agent_instrumented import support_agent
 @observe(name="support_agent")
 def support_agent(user_input: str) -> str:
     return _support_agent(user_input)
+
+step_efficiency = StepEfficiencyMetric(threshold=0.5, model="gpt-4o")
 
 
 prompt_alignment_metric = PromptAlignmentMetric(
@@ -28,5 +30,5 @@ dataset = EvaluationDataset(goldens = [
     Golden(input = "I want to return order ORD-2099, what should I do?", multimodal=False)
 ])
 
-for golden in dataset.evals_iterator (metrics = [prompt_alignment_metric]) :
+for golden in dataset.evals_iterator (metrics = [prompt_alignment_metric, step_efficiency]) :
     support_agent(golden.input)
