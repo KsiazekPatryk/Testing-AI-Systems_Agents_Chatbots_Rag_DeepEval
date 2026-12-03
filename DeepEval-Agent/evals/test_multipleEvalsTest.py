@@ -33,6 +33,3 @@ dataset = EvaluationDataset(goldens = [
 
 for golden in dataset.evals_iterator (metrics = [prompt_alignment_metric, step_efficiency, answer_relevancy]) :
     support_agent(golden.input)
-
-
-#sample output - 
