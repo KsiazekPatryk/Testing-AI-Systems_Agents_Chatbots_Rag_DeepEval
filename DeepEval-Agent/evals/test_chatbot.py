@@ -5,7 +5,9 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from deepeval.test_case import ConversationalTestCase, Turn
 from deepeval import evaluate
 from chatbot import chat
-from deepeval.metrics import TurnRelevancyMetric
+from deepeval.metrics import TurnRelevancyMetric, ConversationCompletenessMetric
+
+
 
 turns = []
 history = []
@@ -23,8 +25,10 @@ for user_msg in[
 
 
 turn_relevancy_metric = TurnRelevancyMetric(threshold=0.5)
+retentionMetric = TurnRelevancyMetric(threshold=0.5)
+completnessMetric = ConversationCompletenessMetric(threshold=0.5)
 test_case = ConversationalTestCase(
     turns = turns
 )
 
-evaluate(test_cases = [test_case], metrics = [turn_relevancy_metric])
+evaluate(test_cases = [test_case], metrics = [turn_relevancy_metric, retentionMetric, completnessMetric])
