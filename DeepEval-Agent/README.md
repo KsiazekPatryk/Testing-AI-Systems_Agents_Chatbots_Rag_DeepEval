@@ -231,6 +231,8 @@ Notes:
 
 ![RAG pipeline: proprietary data and user question are embedded, the vector database returns the top-K documents, the prompt is built from question + context, and the LLM generates a grounded answer](./docs/images/rag-pipeline.png)
 
+![RAG query flow: (1) the query goes to the embedding model, (2) the embedding is used to search the vector DB, (3) the retrieved contexts are returned, (4) the LLM receives the query plus the contexts, (5) the LLM produces the response](./docs/images/rag-query-flow.png)
+
 - **`rag_agent.py`** — retrieves from an in-memory vector store
   (`text-embedding-3-small`, top-3 chunks) via the `search_policies` tool and
   stores the retrieved chunks on the trace as `retrieval_context`, ready for RAG
@@ -527,6 +529,8 @@ Uwagi:
 ## Agent RAG, MCP i Langfuse
 
 ![Schemat potoku RAG: dane własne i pytanie użytkownika są zamieniane na embeddingi, baza wektorowa zwraca top-K dokumentów, z pytania i kontekstu powstaje prompt, a LLM generuje odpowiedź oparta na kontekście](./docs/images/rag-pipeline.png)
+
+![Przepływ zapytania w RAG: (1) zapytanie trafia do modelu embeddingów, (2) embedding służy do przeszukania bazy wektorowej, (3) zwracane są odnalezione konteksty, (4) LLM otrzymuje zapytanie wraz z kontekstami, (5) LLM generuje odpowiedź](./docs/images/rag-query-flow.png)
 
 - **`rag_agent.py`** — pobiera dane z wektorowej bazy w pamięci
   (`text-embedding-3-small`, top-3 fragmenty) przez narzędzie `search_policies`
