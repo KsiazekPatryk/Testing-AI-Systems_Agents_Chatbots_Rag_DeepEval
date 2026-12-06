@@ -2,10 +2,14 @@
 
 > 🇵🇱 **[Polska wersja tego dokumentu → poniżej](#wersja-polska)** · Wprowadzenie: [INTRO_WHY_AI_EVALS.md](./evals/INTRO_WHY_AI_EVALS.md)
 
-A minimal teaching repo that shows how to evaluate a LangChain agent with
-DeepEval's component-level evaluation: **Task Completion** and **Tool
-Correctness** metrics, applied to a cross-vendor setup (Claude as the
-agent, GPT-4o as the judge).
+A teaching repo that shows how to evaluate AI systems with DeepEval:
+a LangChain agent (component-level / trace-based evaluation), a RAG agent,
+and a multi-turn chatbot. Metrics used: **Task Completion**, **Tool
+Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
+Relevancy**, custom **GEval** and conversational metrics (**Turn Relevancy**,
+**Knowledge Retention**, **Conversation Completeness**,
+**ConversationalGEval**). Cross-vendor setup: Claude as the agent, GPT-4o as
+the judge (the chatbot itself runs on GPT-4o).
 
 ---
 
@@ -14,16 +18,27 @@ agent, GPT-4o as the judge).
 | File | Who writes it (in real life) | What it does |
 |---|---|---|
 | `agent_plain.py` | Developer (before evals exist) | A normal LangChain + Claude agent. No DeepEval code anywhere. |
-| `agent_instrumented.py` | Developer (after QA asks) | The **same** agent, with **4 lines added** to make it observable to DeepEval. |
-| `test_agent.py` | QA / Tester (you) | Imports the agent, defines goldens, runs metrics. |
-| `test_TaskCompletion.py` | QA / Tester (you) | Minimal Task Completion example on a single `LLMTestCase`. |
-| `test_TracingComponentsTest.py` | QA / Tester (you) | Trace-based eval: goldens with `expected_tools`, Task Completion + Tool Correctness via `evals_iterator`. |
+| `agent_instrumented.py` | Developer (after QA asks) | The **same** agent, with **4 lines added** to make it observable to DeepEval. Also loads an extra tool from the MCP server and sends traces to Langfuse. |
+| `mcp_server.py` | Developer | MCP server (FastMCP) exposing the `get_shipping_options` tool used by `agent_instrumented.py`. |
+| `rag_agent.py` | Developer | RAG support agent: in-memory vector store over 9 policy documents, `search_policies` tool, retrieved chunks forwarded to the trace as `retrieval_context`. |
+| `chatbot.py` | Developer | Multi-turn GPT-4o support chatbot with tool calling. `chat()` returns the reply, the updated history and the tools called. |
+| `policies.txt` | Developer | ShopEasy policy text (shipping, returns, cancellations). |
+| `evals/test_TaskCompletion.py` | QA / Tester (you) | Minimal Task Completion example on a single `LLMTestCase`. |
+| `evals/test_TracingComponentsTest.py` | QA / Tester (you) | Trace-based eval: goldens with `expected_tools`, Task Completion + Tool Correctness via `evals_iterator`. |
+| `evals/test_multipleEvalsTest.py` | QA / Tester (you) | Several metrics at once: Prompt Alignment + Step Efficiency + Answer Relevancy. |
+| `evals/test_customMetricEvals.py` | QA / Tester (you) | Custom `GEval` "Correctness" metric against `expected_output`. |
+| `evals/test_chatbot.py` | QA / Tester (you) | Multi-turn eval of `chatbot.py`: Turn Relevancy + Conversation Completeness. |
+| `evals/test_chatbot_customreqd.py` | QA / Tester (you) | Multi-turn eval with a custom `ConversationalGEval` plus Turn Relevancy, Knowledge Retention and Conversation Completeness. |
+| `evals/EVAL_METRICS_NOTES.md` | QA / Tester (you) | Notes on each metric: category, what it measures, why it matters. |
+| `evals/INTRO_WHY_AI_EVALS.md` | Instructor | Introduction: why AI systems need a different kind of testing. |
+| `.env.example` | Developer | Template for the required API keys (Anthropic, OpenAI, Langfuse). |
 
 ---
 
 ## The teaching point
 
-The diff between `agent_plain.py` and `agent_instrumented.py` is **4 lines**.
+The core of the diff between `agent_plain.py` and `agent_instrumented.py` is
+**4 lines** (the MCP tool and Langfuse additions are separate extras).
 That's the entire ask QA makes of dev:
 
 1. `from deepeval.integrations.langchain import CallbackHandler`
@@ -40,13 +55,17 @@ they stop being intimidated by component-level evaluation.
 
 ## How to run
 
+Run everything from the `DeepEval-Agent/` directory, using the project's
+virtual environment (`.venv`).
+
 ```bash
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. Set your API keys
+# 2. Set your API keys (or copy .env.example to .env and fill it in)
 export ANTHROPIC_API_KEY=sk-ant-...
 export OPENAI_API_KEY=sk-...
+# Optional, for Langfuse tracing: LANGFUSE_SECRET_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_BASE_URL
 
 # 3. (Optional but recommended) log in to Confident AI to see traces in a UI
 deepeval login
@@ -54,13 +73,17 @@ deepeval login
 # 4. Sanity check: run the agent on its own
 python agent_instrumented.py
 
-# 5. Run the evaluation
-python test_agent.py
+# 5. Run an evaluation
+python evals/test_TracingComponentsTest.py
 ```
+
+> If you get `ModuleNotFoundError: No module named 'deepeval'`, you are using
+> the system Python. Activate the venv (`source .venv/bin/activate`) or run
+> `.venv/bin/python evals/<file>.py`.
 
 ---
 
-## What you'll see when you run `test_agent.py`
+## What you'll see when you run `test_TracingComponentsTest.py`
 
 DeepEval will:
 1. Invoke `support_agent(...)` for each golden input
@@ -69,9 +92,11 @@ DeepEval will:
 4. Apply **Tool Correctness** to the tool-call span
 5. Print scores + reasons per golden
 
-The third golden is intentionally borderline — watch for the interesting
-case where Task Completion may pass but Tool Correctness fails (or vice
-versa). That's the moment that makes component-level evaluation click.
+The dataset has two goldens (order status → `get_order_status`, refund policy
+→ `get_refund_policy`). Watch for the interesting case where Task Completion
+passes but Tool Correctness fails (or vice versa) — e.g. when the agent passes
+different `input_parameters` than expected. That's the moment that makes
+component-level evaluation click.
 
 ---
 
@@ -108,11 +133,11 @@ test_case = LLMTestCase(
 
 evaluate(
     test_cases=[test_case],
-    metrics=[TaskCompletionMetric(threshold=0.7, model="claude-sonnet-4-6")],
+    metrics=[TaskCompletionMetric(threshold=0.7, model="gpt-4o")],
 )
 ```
 
-The metric is LLM-based: a judge model (here Claude) infers the user's goal
+The metric is LLM-based: a judge model (here GPT-4o) infers the user's goal
 from the input, compares it against what actually happened, and returns a
 score between 0 and 1 plus a reason. The test passes when the score meets the
 `threshold`.
@@ -133,7 +158,7 @@ hand-built `LLMTestCase`:
    each golden and applies **Task Completion** and **Tool Correctness**.
 
 ```bash
-python test_TracingComponentsTest.py
+python evals/test_TracingComponentsTest.py
 ```
 
 Notes:
@@ -142,6 +167,78 @@ Notes:
   Both are optional at runtime.
 - Imports: `observe` from `deepeval.tracing`, `update_current_trace` from
   `deepeval.tracing.context`, `get_current_golden` from `deepeval.contextvars`.
+
+---
+
+## Multiple metrics at once (`test_multipleEvalsTest.py`)
+
+Same tracing pattern, but with a different set of metrics applied to every
+golden (no `expected_tools` needed):
+
+- **Prompt Alignment** — does the reply follow the system-prompt instructions
+  (friendly, uses tools, short)?
+- **Step Efficiency** — did the agent reach the answer without redundant steps?
+- **Answer Relevancy** — is the reply relevant to the question?
+
+```bash
+python evals/test_multipleEvalsTest.py
+```
+
+---
+
+## Custom metric: GEval (`test_customMetricEvals.py`)
+
+`GEval` lets you describe the criterion in plain language. Here a
+**Correctness** metric (threshold 0.80) compares the actual output with the
+golden's `expected_output` using `SingleTurnParams.INPUT`, `ACTUAL_OUTPUT` and
+`EXPECTED_OUTPUT`. The `@observe` wrapper copies the golden's `expected_output`
+to the trace via `update_current_trace(...)`.
+
+```bash
+python evals/test_customMetricEvals.py
+```
+
+---
+
+## Multi-turn chatbot (`test_chatbot.py`, `test_chatbot_customreqd.py`)
+
+These tests drive `chatbot.py` through a four-message conversation
+(order ID → "will it arrive on time?" → "what was the ETA you just mentioned?"
+→ "can I upgrade to express shipping?"), collect the messages as `Turn`s into a
+`ConversationalTestCase` and run `evaluate(...)`:
+
+| File | Metrics |
+|---|---|
+| `test_chatbot.py` | `TurnRelevancyMetric`, `ConversationCompletenessMetric` (plus a second `TurnRelevancyMetric` instance named `retentionMetric` — see the note below) |
+| `test_chatbot_customreqd.py` | `ConversationalGEval` ("Correctness", threshold 0.80, params `MultiTurnParams.ROLE` + `CONTENT`), `TurnRelevancyMetric`, `KnowledgeRetentionMetric`, `ConversationCompletenessMetric` |
+
+```bash
+python chatbot.py                          # interactive demo, type 'quit' to exit
+python evals/test_chatbot.py
+python evals/test_chatbot_customreqd.py
+```
+
+Notes:
+- The third message deliberately tests **memory retention**.
+- `MultiTurnParams` is imported from `deepeval.test_case` (not `deepeval.metrics`).
+- In `test_chatbot.py`, `retentionMetric` is currently a second `TurnRelevancyMetric`;
+  use `KnowledgeRetentionMetric` (as in `test_chatbot_customreqd.py`) to really
+  measure retention.
+
+---
+
+## RAG agent, MCP and Langfuse
+
+- **`rag_agent.py`** — retrieves from an in-memory vector store
+  (`text-embedding-3-small`, top-3 chunks) via the `search_policies` tool and
+  stores the retrieved chunks on the trace as `retrieval_context`, ready for RAG
+  metrics (Faithfulness, Contextual Precision/Recall). There is no eval file
+  for it yet; run it standalone with `python rag_agent.py`.
+- **`mcp_server.py`** — a FastMCP server with the `get_shipping_options` tool.
+  `agent_instrumented.py` starts it over stdio and merges the tool into the agent.
+- **Langfuse** — `agent_instrumented.py` and `rag_agent.py` pass a Langfuse
+  `CallbackHandler` next to the DeepEval one, so every run is also visible in
+  Langfuse (needs the `LANGFUSE_*` keys; see `.env.example`).
 
 ---
 
@@ -154,7 +251,7 @@ tool calls and retriever context. It needs an extra:
 ```bash
 pip install 'deepeval[inspect]'      # quotes are required in zsh
 
-python test_TracingComponentsTest.py # writes .deepeval/.latest_run_full.json
+python evals/test_TracingComponentsTest.py # writes .deepeval/.latest_run_full.json
 deepeval inspect                     # opens the latest run
 deepeval inspect ./experiments       # or a folder / test_run_*.json file
 ```
@@ -174,9 +271,9 @@ export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
 |---|---|
 | 0–5 | Show `agent_plain.py`. Ask: "How would you test this?" |
 | 5–10 | Show `agent_instrumented.py` side-by-side. Walk through the 4-line diff. |
-| 10–25 | Walk through `test_agent.py` line by line. |
-| 25–35 | Run it live. Discuss the borderline result. |
-| 35+ | Open discussion: what other metrics? what other goldens? |
+| 10–25 | Walk through `evals/test_TracingComponentsTest.py` line by line. |
+| 25–35 | Run it live. Discuss any mismatch between Task Completion and Tool Correctness. |
+| 35+ | Open discussion: what other metrics? what other goldens? (see `evals/EVAL_METRICS_NOTES.md`) |
 
 ---
 
@@ -185,7 +282,7 @@ export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
 DeepEval's integration surface evolves. Before your first session, run the
 demo end-to-end once and confirm:
 
-- `ChatAnthropic(model="claude-sonnet-4-5")` — if this errors, swap to the
+- `ChatAnthropic(model="claude-sonnet-4-6")` — if this errors, swap to the
   latest Claude model from the Anthropic console.
 - `from deepeval.integrations.langchain import CallbackHandler` — works as
   written in recent DeepEval versions; older versions may use a different
@@ -205,10 +302,14 @@ Fix any version issue once, then it's solid for the whole course.
 
 # DeepEval Agentic Testing Demo — demo testowania agentów
 
-Minimalne repozytorium edukacyjne pokazujące, jak ocenić agenta LangChain
-za pomocą ewaluacji na poziomie komponentów w DeepEval: metryki **Task
-Completion** i **Tool Correctness**, zastosowane w konfiguracji cross-vendor
-(Claude jako agent, GPT-4o jako sędzia).
+Repozytorium edukacyjne pokazujące, jak oceniać systemy AI za pomocą DeepEval:
+agenta LangChain (ewaluacja na poziomie komponentów / oparta na trace),
+agenta RAG oraz chatbota wieloturowego. Użyte metryki: **Task Completion**,
+**Tool Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
+Relevancy**, własna metryka **GEval** oraz metryki konwersacyjne (**Turn
+Relevancy**, **Knowledge Retention**, **Conversation Completeness**,
+**ConversationalGEval**). Konfiguracja cross-vendor: Claude jako agent,
+GPT-4o jako sędzia (sam chatbot działa na GPT-4o).
 
 ---
 
@@ -217,16 +318,27 @@ Completion** i **Tool Correctness**, zastosowane w konfiguracji cross-vendor
 | Plik | Kto go pisze (w prawdziwym życiu) | Co robi |
 |---|---|---|
 | `agent_plain.py` | Developer (zanim pojawią się evals) | Zwykły agent LangChain + Claude. Zero kodu DeepEval. |
-| `agent_instrumented.py` | Developer (po prośbie QA) | **Ten sam** agent, z **4 dodanymi liniami**, które czynią go obserwowalnym dla DeepEval. |
-| `test_agent.py` | QA / Tester (Ty) | Importuje agenta, definiuje goldeny, uruchamia metryki. |
-| `test_TaskCompletion.py` | QA / Tester (Ty) | Minimalny przykład Task Completion na pojedynczym `LLMTestCase`. |
-| `test_TracingComponentsTest.py` | QA / Tester (Ty) | Ewaluacja oparta na trace: goldeny z `expected_tools`, Task Completion + Tool Correctness przez `evals_iterator`. |
+| `agent_instrumented.py` | Developer (po prośbie QA) | **Ten sam** agent, z **4 dodanymi liniami**, które czynią go obserwowalnym dla DeepEval. Ładuje też dodatkowe narzędzie z serwera MCP i wysyła trace do Langfuse. |
+| `mcp_server.py` | Developer | Serwer MCP (FastMCP) udostępniający narzędzie `get_shipping_options`, używane przez `agent_instrumented.py`. |
+| `rag_agent.py` | Developer | Agent RAG: wektorowa baza w pamięci z 9 dokumentami polityk, narzędzie `search_policies`, pobrane fragmenty trafiają do trace jako `retrieval_context`. |
+| `chatbot.py` | Developer | Wieloturowy chatbot wsparcia na GPT-4o z wywoływaniem narzędzi. `chat()` zwraca odpowiedź, zaktualizowaną historię i użyte narzędzia. |
+| `policies.txt` | Developer | Tekst polityk ShopEasy (wysyłka, zwroty, anulowanie). |
+| `evals/test_TaskCompletion.py` | QA / Tester (Ty) | Minimalny przykład Task Completion na pojedynczym `LLMTestCase`. |
+| `evals/test_TracingComponentsTest.py` | QA / Tester (Ty) | Ewaluacja oparta na trace: goldeny z `expected_tools`, Task Completion + Tool Correctness przez `evals_iterator`. |
+| `evals/test_multipleEvalsTest.py` | QA / Tester (Ty) | Kilka metryk naraz: Prompt Alignment + Step Efficiency + Answer Relevancy. |
+| `evals/test_customMetricEvals.py` | QA / Tester (Ty) | Własna metryka `GEval` „Correctness” względem `expected_output`. |
+| `evals/test_chatbot.py` | QA / Tester (Ty) | Ewaluacja wieloturowa `chatbot.py`: Turn Relevancy + Conversation Completeness. |
+| `evals/test_chatbot_customreqd.py` | QA / Tester (Ty) | Ewaluacja wieloturowa z własnym `ConversationalGEval` oraz Turn Relevancy, Knowledge Retention i Conversation Completeness. |
+| `evals/EVAL_METRICS_NOTES.md` | QA / Tester (Ty) | Notatki o każdej metryce: kategoria, co mierzy, dlaczego to ważne. |
+| `evals/INTRO_WHY_AI_EVALS.md` | Prowadzący | Wprowadzenie: dlaczego systemy AI wymagają innego rodzaju testowania. |
+| `.env.example` | Developer | Szablon wymaganych kluczy API (Anthropic, OpenAI, Langfuse). |
 
 ---
 
 ## Najważniejsza lekcja
 
-Różnica między `agent_plain.py` a `agent_instrumented.py` to **4 linie**.
+Sedno różnicy między `agent_plain.py` a `agent_instrumented.py` to **4 linie**
+(dodatkowe narzędzie MCP i Langfuse to osobne dodatki).
 To cała prośba, jaką QA kieruje do developerów:
 
 1. `from deepeval.integrations.langchain import CallbackHandler`
@@ -243,13 +355,17 @@ niewielka, przestają bać się ewaluacji na poziomie komponentów.
 
 ## Jak uruchomić
 
+Wszystko uruchamiaj z katalogu `DeepEval-Agent/`, używając wirtualnego
+środowiska projektu (`.venv`).
+
 ```bash
 # 1. Zainstaluj zależności
 pip install -r requirements.txt
 
-# 2. Ustaw klucze API
+# 2. Ustaw klucze API (albo skopiuj .env.example do .env i uzupełnij)
 export ANTHROPIC_API_KEY=sk-ant-...
 export OPENAI_API_KEY=sk-...
+# Opcjonalnie, dla Langfuse: LANGFUSE_SECRET_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_BASE_URL
 
 # 3. (Opcjonalnie, ale zalecane) zaloguj się do Confident AI, aby oglądać trace w interfejsie
 deepeval login
@@ -258,12 +374,12 @@ deepeval login
 python agent_instrumented.py
 
 # 5. Uruchom ewaluację
-python test_agent.py
+python evals/test_TracingComponentsTest.py
 ```
 
 ---
 
-## Co zobaczysz po uruchomieniu `test_agent.py`
+## Co zobaczysz po uruchomieniu `test_TracingComponentsTest.py`
 
 DeepEval wykona następujące kroki:
 1. Wywoła `support_agent(...)` dla każdego wejścia golden
@@ -272,9 +388,11 @@ DeepEval wykona następujące kroki:
 4. Zastosuje **Tool Correctness** do spana wywołania narzędzia
 5. Wypisze wyniki + uzasadnienia dla każdego golden
 
-Trzeci golden jest celowo graniczny — zwróć uwagę na ciekawy przypadek,
-w którym Task Completion może przejść, a Tool Correctness nie (lub odwrotnie).
-To moment, w którym ewaluacja na poziomie komponentów „klika".
+Zbiór zawiera dwa goldeny (status zamówienia → `get_order_status`, polityka
+zwrotów → `get_refund_policy`). Zwróć uwagę na ciekawy przypadek, w którym Task
+Completion przechodzi, a Tool Correctness nie (lub odwrotnie) — np. gdy agent
+przekaże inne `input_parameters` niż oczekiwane. To moment, w którym ewaluacja
+na poziomie komponentów „klika".
 
 ---
 
@@ -311,11 +429,11 @@ test_case = LLMTestCase(
 
 evaluate(
     test_cases=[test_case],
-    metrics=[TaskCompletionMetric(threshold=0.7, model="claude-sonnet-4-6")],
+    metrics=[TaskCompletionMetric(threshold=0.7, model="gpt-4o")],
 )
 ```
 
-Metryka jest oparta na LLM: model-sędzia (tutaj Claude) wywnioskowuje cel
+Metryka jest oparta na LLM: model-sędzia (tutaj GPT-4o) wywnioskowuje cel
 użytkownika z wejścia, porównuje go z tym, co faktycznie się wydarzyło, i
 zwraca wynik od 0 do 1 wraz z uzasadnieniem. Test przechodzi, gdy wynik
 osiąga wartość `threshold`.
@@ -336,7 +454,7 @@ Ten test ocenia agenta przez tracing DeepEval, a nie przez ręcznie budowany
    każdy golden i stosuje **Task Completion** oraz **Tool Correctness**.
 
 ```bash
-python test_TracingComponentsTest.py
+python evals/test_TracingComponentsTest.py
 ```
 
 Uwagi:
@@ -345,6 +463,77 @@ Uwagi:
   W runtime oba są opcjonalne.
 - Importy: `observe` z `deepeval.tracing`, `update_current_trace` z
   `deepeval.tracing.context`, `get_current_golden` z `deepeval.contextvars`.
+
+---
+
+## Wiele metryk naraz (`test_multipleEvalsTest.py`)
+
+Ten sam wzorzec z tracingiem, ale z innym zestawem metryk stosowanym do każdego
+golden (bez `expected_tools`):
+
+- **Prompt Alignment** — czy odpowiedź jest zgodna z instrukcjami system promptu
+  (przyjazna, używa narzędzi, krótka)?
+- **Step Efficiency** — czy agent doszedł do odpowiedzi bez zbędnych kroków?
+- **Answer Relevancy** — czy odpowiedź jest trafna względem pytania?
+
+```bash
+python evals/test_multipleEvalsTest.py
+```
+
+---
+
+## Własna metryka: GEval (`test_customMetricEvals.py`)
+
+`GEval` pozwala opisać kryterium zwykłym językiem. Tutaj metryka **Correctness**
+(próg 0.80) porównuje faktyczną odpowiedź z `expected_output` golden, używając
+`SingleTurnParams.INPUT`, `ACTUAL_OUTPUT` i `EXPECTED_OUTPUT`. Wrapper `@observe`
+kopiuje `expected_output` golden do trace przez `update_current_trace(...)`.
+
+```bash
+python evals/test_customMetricEvals.py
+```
+
+---
+
+## Chatbot wieloturowy (`test_chatbot.py`, `test_chatbot_customreqd.py`)
+
+Te testy prowadzą `chatbot.py` przez czterowiadomościową rozmowę
+(numer zamówienia → „czy dotrze na czas?” → „jaki był ETA, o którym właśnie
+mówiłeś?” → „czy mogę zmienić na wysyłkę ekspresową?”), zbierają wiadomości jako
+`Turn` w `ConversationalTestCase` i uruchamiają `evaluate(...)`:
+
+| Plik | Metryki |
+|---|---|
+| `test_chatbot.py` | `TurnRelevancyMetric`, `ConversationCompletenessMetric` (plus drugie wystąpienie `TurnRelevancyMetric` o nazwie `retentionMetric` — zobacz uwagę poniżej) |
+| `test_chatbot_customreqd.py` | `ConversationalGEval` („Correctness”, próg 0.80, parametry `MultiTurnParams.ROLE` + `CONTENT`), `TurnRelevancyMetric`, `KnowledgeRetentionMetric`, `ConversationCompletenessMetric` |
+
+```bash
+python chatbot.py                          # interaktywne demo, wpisz 'quit', aby wyjść
+python evals/test_chatbot.py
+python evals/test_chatbot_customreqd.py
+```
+
+Uwagi:
+- Trzecia wiadomość celowo testuje **zapamiętywanie kontekstu**.
+- `MultiTurnParams` importuje się z `deepeval.test_case` (nie z `deepeval.metrics`).
+- W `test_chatbot.py` `retentionMetric` jest obecnie drugim `TurnRelevancyMetric`;
+  aby naprawdę mierzyć retencję, użyj `KnowledgeRetentionMetric` (jak w
+  `test_chatbot_customreqd.py`).
+
+---
+
+## Agent RAG, MCP i Langfuse
+
+- **`rag_agent.py`** — pobiera dane z wektorowej bazy w pamięci
+  (`text-embedding-3-small`, top-3 fragmenty) przez narzędzie `search_policies`
+  i zapisuje pobrane fragmenty w trace jako `retrieval_context`, gotowe dla metryk
+  RAG (Faithfulness, Contextual Precision/Recall). Nie ma jeszcze dla niego pliku
+  z ewaluacją; uruchom go samodzielnie: `python rag_agent.py`.
+- **`mcp_server.py`** — serwer FastMCP z narzędziem `get_shipping_options`.
+  `agent_instrumented.py` uruchamia go przez stdio i dołącza narzędzie do agenta.
+- **Langfuse** — `agent_instrumented.py` i `rag_agent.py` przekazują
+  `CallbackHandler` Langfuse obok handlera DeepEval, więc każdy przebieg jest
+  widoczny także w Langfuse (wymaga kluczy `LANGFUSE_*`; zobacz `.env.example`).
 
 ---
 
@@ -357,7 +546,7 @@ wywołania narzędzi i kontekst retrievera. Wymaga dodatku:
 ```bash
 pip install 'deepeval[inspect]'      # cudzysłowy są wymagane w zsh
 
-python test_TracingComponentsTest.py # zapisuje .deepeval/.latest_run_full.json
+python evals/test_TracingComponentsTest.py # zapisuje .deepeval/.latest_run_full.json
 deepeval inspect                     # otwiera ostatni przebieg
 deepeval inspect ./experiments       # albo folder / plik test_run_*.json
 ```
@@ -377,9 +566,9 @@ export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
 |---|---|
 | 0–5 | Pokaż `agent_plain.py`. Zapytaj: „Jak byś to przetestował?" |
 | 5–10 | Pokaż `agent_instrumented.py` obok. Omów różnicę 4 linii. |
-| 10–25 | Przejdź przez `test_agent.py` linia po linii. |
-| 25–35 | Uruchom na żywo. Omów wynik graniczny. |
-| 35+ | Otwarta dyskusja: jakie inne metryki? jakie inne goldeny? |
+| 10–25 | Przejdź przez `evals/test_TracingComponentsTest.py` linia po linii. |
+| 25–35 | Uruchom na żywo. Omów ewentualne rozbieżności między Task Completion a Tool Correctness. |
+| 35+ | Otwarta dyskusja: jakie inne metryki? jakie inne goldeny? (zobacz `evals/EVAL_METRICS_NOTES.md`) |
 
 ---
 
@@ -388,7 +577,7 @@ export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
 Powierzchnia integracji DeepEval ewoluuje. Przed pierwszą sesją uruchom
 demo od początku do końca i potwierdź, że:
 
-- `ChatAnthropic(model="claude-sonnet-4-5")` — jeśli zgłasza błąd, zmień na
+- `ChatAnthropic(model="claude-sonnet-4-6")` — jeśli zgłasza błąd, zmień na
   najnowszy model Claude z konsoli Anthropic.
 - `from deepeval.integrations.langchain import CallbackHandler` — działa tak,
   jak zapisano, w nowszych wersjach DeepEval; starsze wersje mogą używać innej

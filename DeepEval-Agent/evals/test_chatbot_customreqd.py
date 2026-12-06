@@ -2,10 +2,10 @@ import sys, os
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from deepeval.test_case import ConversationalTestCase, SingleTurnParams, Turn
+from deepeval.test_case import ConversationalTestCase, MultiTurnParams, Turn
 from deepeval import evaluate
 from chatbot import chat
-from deepeval.metrics import ConversationalGEval, GEval, MultiTurnParams, TurnRelevancyMetric, ConversationCompletenessMetric
+from deepeval.metrics import ConversationalGEval, KnowledgeRetentionMetric, TurnRelevancyMetric, ConversationCompletenessMetric
 
 
 
@@ -33,8 +33,11 @@ correctness = ConversationalGEval(
     evaluation_params=[
         MultiTurnParams.ROLE,
         MultiTurnParams.CONTENT,
-        MultiTurnParams.EXPECTED_OUTPUT
     ])
+
+turn_relevancy_metric = TurnRelevancyMetric(threshold=0.5)
+retentionMetric = KnowledgeRetentionMetric(threshold=0.5)
+completnessMetric = ConversationCompletenessMetric(threshold=0.5)
 
 
 test_case = ConversationalTestCase(
