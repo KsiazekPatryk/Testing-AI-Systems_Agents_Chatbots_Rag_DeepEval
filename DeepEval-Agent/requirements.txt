@@ -6,6 +6,7 @@ langchain-anthropic
 langchain-mcp-adapters
 langgraph
 langchain-core
+numpy
 nest_asyncio
 openai
 python-dotenv
