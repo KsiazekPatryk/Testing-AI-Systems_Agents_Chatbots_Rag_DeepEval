@@ -40,17 +40,17 @@ PrecisionMetric = ContextualPrecisionMetric(
 )
 recallMetric = ContextualPrecisionMetric(
     threshold=0.7,
-    model = "gpt-4",
+    model = "gpt-4o",
     include_reason=True    
 )
 relevancyMetric = AnswerRelevancyMetric(
     threshold=0.7,
-    model="gpt-4.1",
+    model="gpt-4o",
     include_reason=True     
 )
 faithfulMetric = FaithfulnessMetric(
     threshold=0.7,
-    model="gpt-4.1",
+    model="gpt-4o",
     include_reason=True
 )
 
