@@ -3,7 +3,7 @@ import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from deepeval.dataset import EvaluationDataset, Golden
-from deepeval.metrics import AnswerRelevancyMetric, ContextualPrecisionMetric
+from deepeval.metrics import AnswerRelevancyMetric, ContextualPrecisionMetric, FaithfulnessMetric
 from deepeval.tracing import observe
 from deepeval.tracing.context import update_current_trace
 from deepeval.contextvars import get_current_golden
@@ -48,8 +48,12 @@ relevancyMetric = AnswerRelevancyMetric(
     model="gpt-4.1",
     include_reason=True     
 )
+faithfulMetric = FaithfulnessMetric(
+    threshold=0.7,
+    model="gpt-4.1",
+    include_reason=True
+)
 
 
-
-for golden in dataset.evals_iterator(metrics = [PrecisionMetric,recallMetric]):
+for golden in dataset.evals_iterator(metrics = [PrecisionMetric,recallMetric,relevancyMetric,faithfulMetric]):
     rag_support_agent(golden.input)
