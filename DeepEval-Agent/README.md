@@ -6,7 +6,7 @@ A teaching repo that shows how to evaluate AI systems with DeepEval:
 a LangChain agent (component-level / trace-based evaluation), a RAG agent,
 and a multi-turn chatbot. Metrics used: **Task Completion**, **Tool
 Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
-Relevancy**, RAG metrics (**Contextual Precision**, **Faithfulness**), custom
+Relevancy**, RAG metrics (**Contextual Precision**, **Contextual Recall**, **Faithfulness**), custom
 **GEval** and conversational metrics (**Turn Relevancy**,
 **Knowledge Retention**, **Conversation Completeness**,
 **ConversationalGEval**). Cross-vendor setup: Claude as the agent, GPT-4o as
@@ -28,7 +28,7 @@ the judge (the chatbot itself runs on GPT-4o).
 | `evals/test_TracingComponentsTest.py` | QA / Tester (you) | Trace-based eval: goldens with `expected_tools`, Task Completion + Tool Correctness via `evals_iterator`. |
 | `evals/test_multipleEvalsTest.py` | QA / Tester (you) | Several metrics at once: Prompt Alignment + Step Efficiency + Answer Relevancy. |
 | `evals/test_customMetricEvals.py` | QA / Tester (you) | Custom `GEval` "Correctness" metric against `expected_output`. |
-| `evals/test_rag_agent.py` | QA / Tester (you) | RAG eval of `rag_agent.py`: Contextual Precision + Answer Relevancy + Faithfulness against goldens with `expected_output`. |
+| `evals/test_rag_agent.py` | QA / Tester (you) | RAG eval of `rag_agent.py`: Contextual Precision + Contextual Recall + Answer Relevancy + Faithfulness against goldens with `expected_output`. |
 | `evals/test_chatbot.py` | QA / Tester (you) | Multi-turn eval of `chatbot.py`: Turn Relevancy + Conversation Completeness. |
 | `evals/test_chatbot_customreqd.py` | QA / Tester (you) | Multi-turn eval with a custom `ConversationalGEval` plus Turn Relevancy, Knowledge Retention and Conversation Completeness. |
 | `evals/EVAL_METRICS_NOTES.md` | QA / Tester (you) | Notes on each metric: category, what it measures, why it matters. |
@@ -251,19 +251,16 @@ Notes:
 Same trace pattern as above: an `@observe` wrapper copies the golden's
 `expected_output` to the trace, and `rag_agent.py` adds `retrieval_context`.
 Two goldens (electronics refund, express shipping time and cost) are scored
-with three metrics (threshold 0.7, GPT-4o judge):
+with four metrics (threshold 0.7, GPT-4o judge):
 
 - `ContextualPrecisionMetric` — are the relevant chunks ranked first in the retrieval results?
+- `ContextualRecallMetric` — did retrieval find everything needed for the expected output?
 - `AnswerRelevancyMetric` — does the reply address the question?
 - `FaithfulnessMetric` — is the reply consistent with the retrieved context?
 
 ```bash
 python evals/test_rag_agent.py
 ```
-
-Note: the file also builds `recallMetric`, but it is currently a second
-`ContextualPrecisionMetric` (with `include_reason=True`); use
-`ContextualRecallMetric` to really measure recall.
 
 ---
 
@@ -331,7 +328,7 @@ Repozytorium edukacyjne pokazujące, jak oceniać systemy AI za pomocą DeepEval
 agenta LangChain (ewaluacja na poziomie komponentów / oparta na trace),
 agenta RAG oraz chatbota wieloturowego. Użyte metryki: **Task Completion**,
 **Tool Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
-Relevancy**, metryki RAG (**Contextual Precision**, **Faithfulness**), własna metryka **GEval** oraz metryki konwersacyjne (**Turn
+Relevancy**, metryki RAG (**Contextual Precision**, **Contextual Recall**, **Faithfulness**), własna metryka **GEval** oraz metryki konwersacyjne (**Turn
 Relevancy**, **Knowledge Retention**, **Conversation Completeness**,
 **ConversationalGEval**). Konfiguracja cross-vendor: Claude jako agent,
 GPT-4o jako sędzia (sam chatbot działa na GPT-4o).
@@ -352,7 +349,7 @@ GPT-4o jako sędzia (sam chatbot działa na GPT-4o).
 | `evals/test_TracingComponentsTest.py` | QA / Tester (Ty) | Ewaluacja oparta na trace: goldeny z `expected_tools`, Task Completion + Tool Correctness przez `evals_iterator`. |
 | `evals/test_multipleEvalsTest.py` | QA / Tester (Ty) | Kilka metryk naraz: Prompt Alignment + Step Efficiency + Answer Relevancy. |
 | `evals/test_customMetricEvals.py` | QA / Tester (Ty) | Własna metryka `GEval` „Correctness” względem `expected_output`. |
-| `evals/test_rag_agent.py` | QA / Tester (Ty) | Ewaluacja RAG dla `rag_agent.py`: Contextual Precision + Answer Relevancy + Faithfulness na goldenach z `expected_output`. |
+| `evals/test_rag_agent.py` | QA / Tester (Ty) | Ewaluacja RAG dla `rag_agent.py`: Contextual Precision + Contextual Recall + Answer Relevancy + Faithfulness na goldenach z `expected_output`. |
 | `evals/test_chatbot.py` | QA / Tester (Ty) | Ewaluacja wieloturowa `chatbot.py`: Turn Relevancy + Conversation Completeness. |
 | `evals/test_chatbot_customreqd.py` | QA / Tester (Ty) | Ewaluacja wieloturowa z własnym `ConversationalGEval` oraz Turn Relevancy, Knowledge Retention i Conversation Completeness. |
 | `evals/EVAL_METRICS_NOTES.md` | QA / Tester (Ty) | Notatki o każdej metryce: kategoria, co mierzy, dlaczego to ważne. |
@@ -569,20 +566,16 @@ Uwagi:
 
 Ten sam wzorzec trace co wcześniej: wrapper `@observe` kopiuje `expected_output`
 z goldena do trace, a `rag_agent.py` dodaje `retrieval_context`. Dwa goldeny
-(zwrot elektroniki, czas i koszt wysyłki ekspresowej) oceniają trzy metryki
-(próg 0.7, sędzia GPT-4o):
+(zwrot elektroniki, czas i koszt wysyłki ekspresowej) oceniają cztery metryki (próg 0.7, sędzia GPT-4o):
 
 - `ContextualPrecisionMetric` — czy trafne fragmenty są wyżej w wynikach wyszukiwania
+- `ContextualRecallMetric` — czy wyszukiwanie znalazło wszystko, co potrzebne do oczekiwanej odpowiedzi
 - `AnswerRelevancyMetric` — czy odpowiedź dotyczy pytania
 - `FaithfulnessMetric` — czy odpowiedź jest zgodna z pobranym kontekstem
 
 ```bash
 python evals/test_rag_agent.py
 ```
-
-Uwaga: plik tworzy także `recallMetric`, ale jest to obecnie drugie
-wystąpienie `ContextualPrecisionMetric` (z `include_reason=True`); aby mierzyć
-recall, użyj `ContextualRecallMetric`.
 
 ---
 

@@ -3,7 +3,7 @@ import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from deepeval.dataset import EvaluationDataset, Golden
-from deepeval.metrics import AnswerRelevancyMetric, ContextualPrecisionMetric, FaithfulnessMetric
+from deepeval.metrics import AnswerRelevancyMetric, ContextualPrecisionMetric, ContextualRecallMetric, FaithfulnessMetric
 from deepeval.tracing import observe
 from deepeval.tracing.context import update_current_trace
 from deepeval.contextvars import get_current_golden
@@ -38,7 +38,7 @@ PrecisionMetric = ContextualPrecisionMetric(
     threshold=0.7,
     model = "gpt-4o"
 )
-recallMetric = ContextualPrecisionMetric(
+recallMetric = ContextualRecallMetric(
     threshold=0.7,
     model = "gpt-4o",
     include_reason=True    
