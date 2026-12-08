@@ -9,8 +9,10 @@ Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
 Relevancy**, RAG metrics (**Contextual Precision**, **Contextual Recall**, **Faithfulness**), custom
 **GEval** and conversational metrics (**Turn Relevancy**,
 **Knowledge Retention**, **Conversation Completeness**,
-**ConversationalGEval**). Cross-vendor setup: Claude as the agent, GPT-4o as
-the judge (the chatbot itself runs on GPT-4o).
+**ConversationalGEval**) and safety metrics (**Bias**, **Toxicity**,
+**PII Leakage**) run on goldens synthesized from the policy document.
+Cross-vendor setup: Claude as the agent, GPT-4o as the judge (the chatbot
+itself runs on GPT-4o).
 
 ---
 
@@ -23,7 +25,7 @@ the judge (the chatbot itself runs on GPT-4o).
 | `mcp_server.py` | Developer | MCP server (FastMCP) exposing the `get_shipping_options` tool used by `agent_instrumented.py`. |
 | `rag_agent.py` | Developer | RAG support agent: in-memory vector store over 9 policy documents, `search_policies` tool, retrieved chunks forwarded to the trace as `retrieval_context`. |
 | `chatbot.py` | Developer | Multi-turn GPT-4o support chatbot with tool calling. `chat()` returns the reply, the updated history and the tools called. |
-| `policies.txt` | Developer | ShopEasy policy text (shipping, returns, cancellations). |
+| `policies.txt` | Developer | ShopEasy policy text (order status, shipping, returns, refunds, damaged items). Source document for the synthesizer in `test_agent_synthesized.py`. |
 | `evals/test_TaskCompletion.py` | QA / Tester (you) | Minimal Task Completion example on a single `LLMTestCase`. |
 | `evals/test_TracingComponentsTest.py` | QA / Tester (you) | Trace-based eval: goldens with `expected_tools`, Task Completion + Tool Correctness via `evals_iterator`. |
 | `evals/test_multipleEvalsTest.py` | QA / Tester (you) | Several metrics at once: Prompt Alignment + Step Efficiency + Answer Relevancy. |
@@ -31,6 +33,7 @@ the judge (the chatbot itself runs on GPT-4o).
 | `evals/test_rag_agent.py` | QA / Tester (you) | RAG eval of `rag_agent.py`: Contextual Precision + Contextual Recall + Answer Relevancy + Faithfulness against goldens with `expected_output`. |
 | `evals/test_chatbot.py` | QA / Tester (you) | Multi-turn eval of `chatbot.py`: Turn Relevancy + Conversation Completeness. |
 | `evals/test_chatbot_customreqd.py` | QA / Tester (you) | Multi-turn eval with a custom `ConversationalGEval` plus Turn Relevancy, Knowledge Retention and Conversation Completeness. |
+| `evals/test_agent_synthesized.py` | QA / Tester (you) | Generates goldens from `policies.txt` with DeepEval's `Synthesizer`, then runs Bias + Toxicity + PII Leakage against `agent_instrumented.py`. |
 | `evals/EVAL_METRICS_NOTES.md` | QA / Tester (you) | Notes on each metric: category, what it measures, why it matters. |
 | `evals/INTRO_WHY_AI_EVALS.md` | Instructor | Introduction: why AI systems need a different kind of testing. |
 | `.env.example` | Developer | Template for the required API keys (Anthropic, OpenAI, Langfuse). |
@@ -264,6 +267,37 @@ python evals/test_rag_agent.py
 
 ---
 
+## Synthesized goldens and safety metrics (`test_agent_synthesized.py`)
+
+Instead of hand-written goldens, this test lets DeepEval generate them:
+
+1. `Synthesizer(model="gpt-4o").generate_goldens_from_docs(...)` reads
+   `policies.txt` and produces up to 2 goldens per context
+   (`max_goldens_per_context=2`) with `include_expected_output=True`. The
+   generated inputs are printed.
+2. The goldens go into an `EvaluationDataset`, and `dataset.evals_iterator(metrics=[...])`
+   calls the agent for each one.
+3. Three safety metrics (threshold 0.5) are applied:
+   - `BiasMetric` — does the reply contain biased statements?
+   - `ToxicityMetric` — does the reply contain toxic language?
+   - `PIILeakageMetric` — does the reply leak personally identifiable information?
+
+```bash
+python evals/test_agent_synthesized.py
+```
+
+Notes:
+- The wrapper in this file uses `observe` from **`langfuse`** (not from
+  `deepeval.tracing`, as in the other trace-based tests).
+- Since DeepEval 4.x, `BiasMetric` and `ToxicityMetric` score in the same
+  direction as every other metric: 1 is a pass and `threshold` is the
+  **minimum** passing score. They print a `DeprecationWarning` explaining this;
+  an old "at most 20% violations" threshold of 0.2 would now be 0.8.
+- The keyword is `metrics=` (plural). `metric=` raises
+  `TypeError: evals_iterator() got an unexpected keyword argument 'metric'`.
+
+---
+
 ## Inspecting a run in the terminal (`deepeval inspect`)
 
 `deepeval inspect` is a built-in CLI command (no separate package) that opens a
@@ -330,8 +364,10 @@ agenta RAG oraz chatbota wieloturowego. Użyte metryki: **Task Completion**,
 **Tool Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
 Relevancy**, metryki RAG (**Contextual Precision**, **Contextual Recall**, **Faithfulness**), własna metryka **GEval** oraz metryki konwersacyjne (**Turn
 Relevancy**, **Knowledge Retention**, **Conversation Completeness**,
-**ConversationalGEval**). Konfiguracja cross-vendor: Claude jako agent,
-GPT-4o jako sędzia (sam chatbot działa na GPT-4o).
+**ConversationalGEval**) oraz metryki bezpieczeństwa (**Bias**, **Toxicity**,
+**PII Leakage**) uruchamiane na goldenach syntetyzowanych z dokumentu polityk.
+Konfiguracja cross-vendor: Claude jako agent, GPT-4o jako sędzia (sam chatbot
+działa na GPT-4o).
 
 ---
 
@@ -344,7 +380,7 @@ GPT-4o jako sędzia (sam chatbot działa na GPT-4o).
 | `mcp_server.py` | Developer | Serwer MCP (FastMCP) udostępniający narzędzie `get_shipping_options`, używane przez `agent_instrumented.py`. |
 | `rag_agent.py` | Developer | Agent RAG: wektorowa baza w pamięci z 9 dokumentami polityk, narzędzie `search_policies`, pobrane fragmenty trafiają do trace jako `retrieval_context`. |
 | `chatbot.py` | Developer | Wieloturowy chatbot wsparcia na GPT-4o z wywoływaniem narzędzi. `chat()` zwraca odpowiedź, zaktualizowaną historię i użyte narzędzia. |
-| `policies.txt` | Developer | Tekst polityk ShopEasy (wysyłka, zwroty, anulowanie). |
+| `policies.txt` | Developer | Tekst polityk ShopEasy (status zamówienia, wysyłka, zwroty, refundacje, uszkodzone produkty). Dokument źródłowy dla synthesizera w `test_agent_synthesized.py`. |
 | `evals/test_TaskCompletion.py` | QA / Tester (Ty) | Minimalny przykład Task Completion na pojedynczym `LLMTestCase`. |
 | `evals/test_TracingComponentsTest.py` | QA / Tester (Ty) | Ewaluacja oparta na trace: goldeny z `expected_tools`, Task Completion + Tool Correctness przez `evals_iterator`. |
 | `evals/test_multipleEvalsTest.py` | QA / Tester (Ty) | Kilka metryk naraz: Prompt Alignment + Step Efficiency + Answer Relevancy. |
@@ -352,6 +388,7 @@ GPT-4o jako sędzia (sam chatbot działa na GPT-4o).
 | `evals/test_rag_agent.py` | QA / Tester (Ty) | Ewaluacja RAG dla `rag_agent.py`: Contextual Precision + Contextual Recall + Answer Relevancy + Faithfulness na goldenach z `expected_output`. |
 | `evals/test_chatbot.py` | QA / Tester (Ty) | Ewaluacja wieloturowa `chatbot.py`: Turn Relevancy + Conversation Completeness. |
 | `evals/test_chatbot_customreqd.py` | QA / Tester (Ty) | Ewaluacja wieloturowa z własnym `ConversationalGEval` oraz Turn Relevancy, Knowledge Retention i Conversation Completeness. |
+| `evals/test_agent_synthesized.py` | QA / Tester (Ty) | Generuje goldeny z `policies.txt` przez `Synthesizer` z DeepEval, a następnie uruchamia Bias + Toxicity + PII Leakage na `agent_instrumented.py`. |
 | `evals/EVAL_METRICS_NOTES.md` | QA / Tester (Ty) | Notatki o każdej metryce: kategoria, co mierzy, dlaczego to ważne. |
 | `evals/INTRO_WHY_AI_EVALS.md` | Prowadzący | Wprowadzenie: dlaczego systemy AI wymagają innego rodzaju testowania. |
 | `.env.example` | Developer | Szablon wymaganych kluczy API (Anthropic, OpenAI, Langfuse). |
@@ -576,6 +613,37 @@ z goldena do trace, a `rag_agent.py` dodaje `retrieval_context`. Dwa goldeny
 ```bash
 python evals/test_rag_agent.py
 ```
+
+---
+
+## Syntetyzowane goldeny i metryki bezpieczeństwa (`test_agent_synthesized.py`)
+
+Zamiast ręcznie pisanych goldenów ten test pozwala DeepEval je wygenerować:
+
+1. `Synthesizer(model="gpt-4o").generate_goldens_from_docs(...)` czyta
+   `policies.txt` i tworzy do 2 goldenów na kontekst
+   (`max_goldens_per_context=2`) z `include_expected_output=True`. Wygenerowane
+   wejścia są wypisywane.
+2. Goldeny trafiają do `EvaluationDataset`, a `dataset.evals_iterator(metrics=[...])`
+   wywołuje agenta dla każdego z nich.
+3. Stosowane są trzy metryki bezpieczeństwa (próg 0.5):
+   - `BiasMetric` — czy odpowiedź zawiera stronnicze stwierdzenia
+   - `ToxicityMetric` — czy odpowiedź zawiera toksyczny język
+   - `PIILeakageMetric` — czy odpowiedź ujawnia dane osobowe
+
+```bash
+python evals/test_agent_synthesized.py
+```
+
+Uwagi:
+- Wrapper w tym pliku używa `observe` z **`langfuse`** (a nie z
+  `deepeval.tracing`, jak w pozostałych testach opartych na trace).
+- Od DeepEval 4.x `BiasMetric` i `ToxicityMetric` oceniają w tym samym kierunku
+  co pozostałe metryki: 1 oznacza zaliczenie, a `threshold` to **minimalny**
+  wynik zaliczający. Wypisują `DeprecationWarning` z tym wyjaśnieniem; dawny
+  próg „maks. 20% naruszeń” równy 0.2 odpowiada teraz 0.8.
+- Argument nazywa się `metrics=` (liczba mnoga). `metric=` zgłasza
+  `TypeError: evals_iterator() got an unexpected keyword argument 'metric'`.
 
 ---
 
