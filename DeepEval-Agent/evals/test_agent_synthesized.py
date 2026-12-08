@@ -18,7 +18,7 @@ def support_agent(user_input: str) -> str:
 synthesizer = Synthesizer(model="gpt-4o")
 
 goldens = synthesizer.generate_goldens_from_docs(
-    documents_paths = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"policies.txt")],
+    document_paths = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"policies.txt")],
     include_expected_output=True,
     max_goldens_per_context=2
 )
@@ -31,5 +31,5 @@ biasMetric = BiasMetric(threshold=0.5)
 toxicMetric = ToxicityMetric(threshold=0.5)
 personalMetric = PIILeakageMetric(threshold=0.5)
 
-for golden in dataset.evals_iterator(metric=[biasMetric, toxicMetric, personalMetric]):
+for golden in dataset.evals_iterator(metrics=[biasMetric, toxicMetric, personalMetric]):
     support_agent(golden.input)
