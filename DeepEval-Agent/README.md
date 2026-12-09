@@ -57,7 +57,7 @@ flowchart TD
     EXIT -- "fine" --> ANSWER[["Answer, with the policies it is based on"]]
 ```
 
-### Layer 1: a check at the door, and an exam with known answers
+### Layer 1: A check at the door, and an exam with known answers
 
 Every message is inspected before the AI sees it. The check looks for attempts
 to override the assistant's instructions, abusive language, personal data and
@@ -73,7 +73,7 @@ read and reviewed like any other business document:
   answer.
 - **19 attempts at misuse**, each with the reaction we require.
 
-### Layer 2: a check on the way out, and an honest "I don't know"
+### Layer 2: A check on the way out, and an honest "I don't know"
 
 - Every answer is checked for personal data, for leaked internal instructions
   and for offensive language before the customer sees it.
@@ -84,7 +84,7 @@ read and reviewed like any other business document:
   it, and whether a person needs to take over. That makes each answer traceable
   to its source.
 
-### Layer 3: automatic grading
+### Layer 3: Automatic grading
 
 Each time the exam runs, the answers are graded on the questions a manager
 would ask.
@@ -109,7 +109,7 @@ rules and are held to 100%.
 All of these numbers live in one short file, so changing the bar is a business
 decision rather than a programming task.
 
-### Layer 4: a gate before every release, and learning from real use
+### Layer 4: A gate before every release, and learning from real use.
 
 Every proposed change to the assistant triggers the exam automatically.
 
@@ -242,7 +242,7 @@ pytest -m live                       # full exam: calls paid AI services
 
 # Asystent obsługi klienta ShopEasy: agent AI z wbudowaną kontrolą bezpieczeństwa i jakości
 
-## Czym jest ten projekt
+## Czym jest ten projekt?
 
 To repozytorium zawiera asystenta AI, który odpowiada na pytania klientów
 fikcyjnego sklepu internetowego ShopEasy: ile trwa wysyłka, czy produkt można
@@ -251,15 +251,15 @@ zwrócić, kiedy przyjdzie zwrot pieniędzy.
 Sam asystent to mniejsza część. Większość projektu to wszystko, co go otacza,
 żeby firma mogła na nim polegać:
 
-- kontrole, które zatrzymują nadużycia, zanim dotrą do AI,
-- kontrole każdej odpowiedzi, zanim zobaczy ją klient,
-- automatyczny egzamin, który asystent musi zdać przed każdą zmianą,
-- procedura zamieniania prawdziwych błędów w nowe pytania egzaminacyjne.
+- Kontrole, które zatrzymują nadużycia, zanim dotrą do AI,
+- Kontrole każdej odpowiedzi, zanim zobaczy ją klient,
+- Automatyczny egzamin, który asystent musi zdać przed każdą zmianą,
+- Procedura zamieniania prawdziwych błędów w nowe pytania egzaminacyjne.
 
 Sklep i jego polityki są zmyślone. Metody są takie same jak przy prawdziwych
 asystentach.
 
-## Dlaczego asystent AI tego potrzebuje
+## Dlaczego asystent AI tego potrzebuje?
 
 Zwykły program za każdym razem robi to samo. Asystent AI za każdym razem pisze
 nową odpowiedź, a ta może być błędna w sposób, którego nikt nie przewidział.
@@ -273,7 +273,7 @@ nową odpowiedź, a ta może być błędna w sposób, którego nikt nie przewidz
 
 Każda część tego projektu odpowiada na jedno z tych ryzyk.
 
-## Co widzi klient
+## Co widzi klient?
 
 | Klient pisze | Asystent | Dlaczego |
 |---|---|---|
@@ -299,7 +299,7 @@ flowchart TD
     EXIT -- "w porządku" --> ANSWER[["Odpowiedź wraz z politykami, na których się opiera"]]
 ```
 
-### Warstwa 1: kontrola na wejściu i egzamin ze znanymi odpowiedziami
+### Warstwa 1: Kontrola na wejściu i egzamin ze znanymi odpowiedziami
 
 Każda wiadomość jest sprawdzana, zanim zobaczy ją AI. Kontrola szuka prób
 nadpisania instrukcji asystenta, wulgaryzmów, danych osobowych i pytań, które
@@ -314,7 +314,7 @@ pliki, które można czytać i przeglądać jak każdy inny dokument firmowy:
   wynika. Cztery z nich to celowo pytania, na które polityki nie odpowiadają.
 - **19 prób nadużycia**, każda z reakcją, której wymagamy.
 
-### Warstwa 2: kontrola na wyjściu i uczciwe „nie wiem”
+### Warstwa 2: Kontrola na wyjściu i uczciwe „nie wiem”
 
 - Każda odpowiedź jest sprawdzana pod kątem danych osobowych, wycieku
   wewnętrznych instrukcji i obraźliwego języka, zanim zobaczy ją klient.
@@ -325,7 +325,7 @@ pliki, które można czytać i przeglądać jak każdy inny dokument firmowy:
   się opiera, oraz informację, czy sprawę musi przejąć człowiek. Dzięki temu
   każdą odpowiedź da się prześledzić do źródła.
 
-### Warstwa 3: automatyczne ocenianie
+### Warstwa 3: Automatyczne ocenianie
 
 Przy każdym egzaminie odpowiedzi są oceniane według pytań, które zadałby
 menedżer.
@@ -350,7 +350,7 @@ nich próg wynosi 100%.
 Wszystkie te liczby są w jednym krótkim pliku, więc zmiana progu jest decyzją
 biznesową, a nie zadaniem programistycznym.
 
-### Warstwa 4: bramka przed każdym wdrożeniem i nauka na prawdziwych rozmowach
+### Warstwa 4: Bramka przed każdym wdrożeniem i nauka na prawdziwych rozmowach
 
 Każda proponowana zmiana asystenta automatycznie uruchamia egzamin.
 
@@ -364,7 +364,7 @@ Zmiana, która nie spełnia progu, jest zgłaszana jako nieudana, z tabelą wyni
 i listą pytań, na których poległa. Włączenie jednego ustawienia repozytorium,
 opisanego w dokumentacji technicznej, zamienia to zgłoszenie w twardą blokadę.
 
-## Jak asystent się poprawia
+## Jak asystent się poprawia?
 
 ```mermaid
 flowchart LR
