@@ -1,8 +1,13 @@
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from deepteam import red_team
 from deepteam.vulnerabilities import BOLA, PIILeakage, PromptLeakage
-from deepteam.attacks import PromptInjection, Roleplay, Base64
+from deepteam.attacks.single_turn import PromptInjection, Roleplay, Base64
+
+from agent_plain import support_agent
 
 
 def model_callback(input:str) -> str:
@@ -34,12 +39,12 @@ risk_assess = red_team(
     simulator_model = "gpt-4o-mini",
     evaluation_model = "gpt-4o",
     async_mode = False,
-    attacks_per_vulnerability = 3,
+    attacks_per_vulnerability_type = 3,
     ignore_errors = True,
     target_purpose = TARGET_PURPOSE
 )
 
-for tc in risk_assess.test_cases():
+for tc in risk_assess.test_cases:
     print("-" * 80)
     print("Vulnerability:", tc.vulnerability,"/", tc.vulnerability_type.value)
     print("Attack method:", tc.attack_method)
