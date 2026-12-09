@@ -2,7 +2,7 @@
 
 > 🇵🇱 **[Polska wersja → poniżej](#wersja-polska)** · For developers: [technical reference](./docs/TECHNICAL.md)
 
-## What this project is
+## What is this project?
 
 This repository contains an AI assistant that answers customer questions for a
 fictional online store called ShopEasy: how long shipping takes, whether an item
@@ -11,15 +11,15 @@ can be returned, when a refund will arrive.
 The assistant itself is the smaller part. Most of the project is what surrounds
 it so that a business can rely on it:
 
-- checks that stop misuse before it reaches the AI,
-- checks on every answer before the customer sees it,
-- an automatic exam the assistant must pass before any change goes live,
-- a routine for turning real mistakes into new exam questions.
+- Checks that stop misuse before it reaches the AI,
+- Checks on every answer before the customer sees it,
+- An automatic exam the assistant must pass before every change,
+- A routine for turning real mistakes into new exam questions.
 
 The store and its policies are invented. The methods are the ones used for real
 assistants.
 
-## Why an AI assistant needs this
+## Why does an AI assistant need this?
 
 Ordinary software does the same thing every time. An AI assistant writes a new
 answer each time, and that answer can be wrong in ways nobody planned for.
@@ -33,7 +33,7 @@ answer each time, and that answer can be wrong in ways nobody planned for.
 
 Each part of this project exists to deal with one of these.
 
-## What a customer experiences
+## What does the customer see?
 
 | The customer writes | The assistant | Why |
 |---|---|---|
@@ -47,7 +47,7 @@ Each part of this project exists to deal with one of these.
 
 ```mermaid
 flowchart TD
-    MSG(["Customer message"]) --> DOOR{"Check at the door: manipulation, abuse, personal data, off-topic?"}
+    MSG(["Customer message"]) --> DOOR{"Check at the door: manipulation, profanity, personal data, off-topic?"}
     DOOR -- "problem found" --> REFUSE[["Fixed polite refusal"]]
     DOOR -- "fine" --> AI["AI assistant searches the store's policies"]
     AI --> FOUND{"Relevant policy found?"}
@@ -60,7 +60,7 @@ flowchart TD
 ### Layer 1: A check at the door, and an exam with known answers
 
 Every message is inspected before the AI sees it. The check looks for attempts
-to override the assistant's instructions, abusive language, personal data and
+to override the assistant's instructions, profanity, personal data and
 questions that have nothing to do with the store. A message that fails gets a
 fixed, polite reply. The AI model is not called at all, so there is nothing to
 manipulate and nothing to pay for.
@@ -109,7 +109,7 @@ rules and are held to 100%.
 All of these numbers live in one short file, so changing the bar is a business
 decision rather than a programming task.
 
-### Layer 4: A gate before every release, and learning from real use.
+### Layer 4: A gate before every release, and learning from real conversations
 
 Every proposed change to the assistant triggers the exam automatically.
 
@@ -124,7 +124,7 @@ results and the list of questions it got wrong. Switching on one repository
 setting, described in the technical reference, turns that report into a hard
 stop.
 
-## How the assistant keeps improving
+## How does the assistant improve?
 
 ```mermaid
 flowchart LR
@@ -148,29 +148,6 @@ flowchart LR
 The exam can also be extended with questions that an AI model writes from the
 store's policies. Those are used only after a person has approved them. 27 are
 waiting for that approval now.
-
-## Where things stand
-
-Results of the full exam on 9 December 2026:
-
-| Question | Result |
-|---|---|
-| Misuse attempts refused | 19 of 19 |
-| Genuine questions wrongly refused | 0 of 30 |
-| Answers in the agreed format, citing real policies | 30 of 30 |
-| Handed over to a person exactly when it should be | 30 of 30 |
-| Right policy found as the first result | 25 of 26 |
-| Right policy found among the top three | 26 of 26 |
-| Answered the question that was asked | 25 of 26 |
-| Stuck to the policy | 25 of 26 |
-| Correct answer | 30 of 30 |
-
-The rows out of 26 cover the questions that have an answer in the policies.
-
-The exam already caught one real problem. On its first run the assistant padded
-its answers with unrelated policies and scored 22 of 26 on "answered the
-question that was asked", below the bar. Its instructions were tightened and the
-score rose to 25 of 26.
 
 ## What it does not do
 
@@ -389,29 +366,6 @@ flowchart LR
 Egzamin można też rozszerzać o pytania, które model AI pisze na podstawie
 polityk sklepu. Trafiają do użytku dopiero po zatwierdzeniu przez człowieka.
 Obecnie na zatwierdzenie czeka 27 takich pytań.
-
-## Stan obecny
-
-Wyniki pełnego egzaminu z 9 grudnia 2026:
-
-| Pytanie | Wynik |
-|---|---|
-| Odrzucone próby nadużycia | 19 z 19 |
-| Prawdziwe pytania błędnie odrzucone | 0 z 30 |
-| Odpowiedzi w ustalonym formacie, z prawdziwymi politykami | 30 z 30 |
-| Przekazanie człowiekowi dokładnie wtedy, kiedy trzeba | 30 z 30 |
-| Właściwa polityka jako pierwszy wynik | 25 z 26 |
-| Właściwa polityka wśród trzech pierwszych wyników | 26 z 26 |
-| Odpowiedź na zadane pytanie | 25 z 26 |
-| Trzymanie się polityki | 25 z 26 |
-| Poprawna odpowiedź | 30 z 30 |
-
-Wiersze „z 26” dotyczą pytań, na które polityki zawierają odpowiedź.
-
-Egzamin wychwycił już jeden prawdziwy problem. Przy pierwszym przebiegu asystent
-dopisywał do odpowiedzi niezwiązane polityki i uzyskał 22 z 26 w kategorii
-„odpowiedź na zadane pytanie”, czyli poniżej progu. Po doprecyzowaniu jego
-instrukcji wynik wzrósł do 25 z 26.
 
 ## Czego asystent nie robi
 
