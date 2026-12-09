@@ -1,4 +1,4 @@
-# ShopEasy support assistant: an AI agent with built-in safety and quality checks
+# ShopEasy Support Assistant: AI agent with built-in Safety and Quality Checks
 
 > 🇵🇱 **[Polska wersja → poniżej](#wersja-polska)** · For developers: [technical reference](./docs/TECHNICAL.md)
 
