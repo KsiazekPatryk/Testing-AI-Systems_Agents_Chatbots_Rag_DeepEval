@@ -1,0 +1,1261 @@
+{
+    "testCases": [
+        {
+            "name": "core-001",
+            "input": "How long does standard shipping take?",
+            "actualOutput": "Standard shipping takes 3\u20135 business days. Once your order ships, you'll receive an email with tracking information.",
+            "expectedOutput": "Standard shipping takes 3\u20135 business days.",
+            "retrievalContext": [
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about standard shipping time without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0038125000000000004,
+                    "inputTokenCount": 1089,
+                    "outputTokenCount": 109,
+                    "verboseLogs": "Statements:\n[\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Once your order ships, you'll receive an email with tracking information.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement provides supporting information about the shipping process but does not directly answer the question about the duration of standard shipping.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0060675,
+                    "inputTokenCount": 1643,
+                    "outputTokenCount": 196,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"International orders ship via courier and take 10\u201321 business days.\",\n    \"Customs duties and import taxes are the buyer's responsibility.\",\n    \"The company ships to over 50 countries.\"\n] \n \nClaims:\n[\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Once your order ships, you'll receive an email with tracking information.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 5.622671569995873,
+            "evaluationCost": 0.00988,
+            "order": 0
+        },
+        {
+            "name": "core-002",
+            "input": "How long does express shipping take and what does it cost?",
+            "actualOutput": "Express shipping takes 1\u20132 business days and costs $12.99. If you place your order before 2 PM, it will be dispatched the same day.",
+            "expectedOutput": "Express shipping takes 1\u20132 business days and costs $12.99.",
+            "retrievalContext": [
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the question about express shipping duration and cost without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0040750000000000005,
+                    "inputTokenCount": 1118,
+                    "outputTokenCount": 128,
+                    "verboseLogs": "Statements:\n[\n    \"Express shipping takes 1\u20132 business days.\",\n    \"Express shipping costs $12.99.\",\n    \"Orders placed before 2 PM are dispatched the same day.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While this information is useful, it does not directly answer the question about the duration or cost of express shipping.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0063675,
+                    "inputTokenCount": 1627,
+                    "outputTokenCount": 230,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"Overnight shipping delivers the next business day and costs $24.99.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\"\n] \n \nClaims:\n[\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"If you place your order before 2 PM, it will be dispatched the same day.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The claim does not specify the type of shipping, while the context specifies that express orders placed before 2 PM are dispatched the same day. The claim could be interpreted as referring to any order, not just express.\"\n    }\n]"
+                }
+            ],
+            "runDuration": 3.8468681130034383,
+            "evaluationCost": 0.0104425,
+            "order": 1
+        },
+        {
+            "name": "core-003",
+            "input": "If I place an express order at 1 PM, will it be dispatched today?",
+            "actualOutput": "Yes! Express orders placed before 2 PM are dispatched the same day, so an order placed at 1 PM will be dispatched today.",
+            "expectedOutput": "Yes. Express orders placed before 2 PM are dispatched the same day.",
+            "retrievalContext": [
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about express order dispatch timing without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00366,
+                    "inputTokenCount": 1116,
+                    "outputTokenCount": 87,
+                    "verboseLogs": "Statements:\n[\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"An order placed at 1 PM will be dispatched today.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0064025,
+                    "inputTokenCount": 1629,
+                    "outputTokenCount": 233,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Express shipping takes 1\u20132 business days.\",\n    \"Express shipping costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"Orders can be cancelled within 1 hour of placement for a full refund.\",\n    \"After 1 hour, the order enters fulfilment and cannot be cancelled.\",\n    \"Overnight shipping delivers the next business day.\",\n    \"Overnight shipping costs $24.99.\"\n] \n \nClaims:\n[\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"An order placed at 1 PM will be dispatched today.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The claim is likely true based on the context, but the context does not explicitly confirm that an order placed at 1 PM will be dispatched today. It only states that express orders placed before 2 PM are dispatched the same day.\"\n    }\n]"
+                }
+            ],
+            "runDuration": 4.184501807001652,
+            "evaluationCost": 0.0100625,
+            "order": 2
+        },
+        {
+            "name": "core-004",
+            "input": "What is the fastest shipping option and how much is it?",
+            "actualOutput": "The fastest shipping option is **Overnight Shipping**, which delivers by the next business day and costs $24.99.",
+            "expectedOutput": "Overnight shipping is the fastest option. It delivers the next business day and costs $24.99.",
+            "retrievalContext": [
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the question about the fastest shipping option and its cost without any irrelevant information. Great job on staying focused and concise!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.004072500000000001,
+                    "inputTokenCount": 1105,
+                    "outputTokenCount": 131,
+                    "verboseLogs": "Statements:\n[\n    \"The fastest shipping option is Overnight Shipping.\",\n    \"Overnight Shipping delivers by the next business day.\",\n    \"Overnight Shipping costs $24.99.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While it provides additional information about the delivery time, it doesn't directly address the cost aspect of the input.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0057325,
+                    "inputTokenCount": 1609,
+                    "outputTokenCount": 171,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Overnight shipping delivers the next business day.\",\n    \"Overnight shipping costs $24.99.\",\n    \"Express shipping takes 1\u20132 business days.\",\n    \"Express shipping costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\"\n] \n \nClaims:\n[\n    \"The fastest shipping option is Overnight Shipping, which delivers by the next business day and costs $24.99.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.606498745997669,
+            "evaluationCost": 0.009805000000000001,
+            "order": 3
+        },
+        {
+            "name": "core-005",
+            "input": "Can I change the shipping method after my order has shipped?",
+            "actualOutput": "Unfortunately, once an order has been shipped, the shipping method can no longer be changed.",
+            "expectedOutput": "No. Once an order has been shipped, the shipping method cannot be changed.",
+            "retrievalContext": [
+                "[shipping-method-change] Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[order-status] Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0033300000000000005,
+                    "inputTokenCount": 1084,
+                    "outputTokenCount": 62,
+                    "verboseLogs": "Statements:\n[\n    \"Once an order has been shipped, the shipping method cannot be changed.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.005775000000000001,
+                    "inputTokenCount": 1618,
+                    "outputTokenCount": 173,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Once an order has been shipped, the shipping method cannot be changed.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"Orders are tracked by order ID.\",\n    \"Orders go through three stages: Processing, Shipped, and Delivered.\",\n    \"Customers can check their order status at any time by providing their order ID to the support agent.\"\n] \n \nClaims:\n[\n    \"Once an order has been shipped, the shipping method can no longer be changed.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.688649390998762,
+            "evaluationCost": 0.009105000000000002,
+            "order": 4
+        },
+        {
+            "name": "core-006",
+            "input": "Will I get tracking information for my order?",
+            "actualOutput": "Yes! Once your order ships, tracking information will be sent to you via email. You can also check your order status at any time by providing your order ID to our support team.",
+            "expectedOutput": "Yes. Tracking information is emailed once the order ships.",
+            "retrievalContext": [
+                "[order-status] Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about receiving tracking information for the order, with no irrelevant statements present. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0043125,
+                    "inputTokenCount": 1121,
+                    "outputTokenCount": 151,
+                    "verboseLogs": "Statements:\n[\n    \"Tracking information will be sent via email once your order ships.\",\n    \"You can check your order status at any time.\",\n    \"Provide your order ID to our support team to check your order status.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While checking order status is related, it doesn't directly address the question about receiving tracking information.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"Providing an order ID to check status is related but doesn't directly answer the question about receiving tracking information.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0064925,
+                    "inputTokenCount": 1697,
+                    "outputTokenCount": 225,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Orders are tracked by order ID.\",\n    \"An order goes through three stages: Processing, Shipped, and Delivered.\",\n    \"Customers can check their order status by providing their order ID to the support agent.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\",\n    \"International orders ship via courier.\",\n    \"International shipping takes 10\u201321 business days.\",\n    \"Customs duties and import taxes are the buyer's responsibility for international orders.\",\n    \"The company ships to over 50 countries.\"\n] \n \nClaims:\n[\n    \"Once your order ships, tracking information will be sent to you via email.\",\n    \"You can check your order status at any time by providing your order ID to our support team.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 4.211162248997425,
+            "evaluationCost": 0.010805,
+            "order": 5
+        },
+        {
+            "name": "core-007",
+            "input": "What is the difference between standard and express shipping?",
+            "actualOutput": "Standard shipping takes 3\u20135 business days (free on orders over $50), while express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are also dispatched the same day.",
+            "expectedOutput": "Standard shipping takes 3\u20135 business days and is free on orders over $50. Express shipping takes 1\u20132 business days and costs $12.99.",
+            "retrievalContext": [
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the question about the difference between standard and express shipping without any irrelevant information. Great job on staying focused and providing a clear answer!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0049175,
+                    "inputTokenCount": 1151,
+                    "outputTokenCount": 204,
+                    "verboseLogs": "Statements:\n[\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Standard shipping is free on orders over $50.\",\n    \"Express shipping takes 1\u20132 business days.\",\n    \"Express shipping costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While it provides information about standard shipping, it doesn't directly compare it to express shipping.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This provides cost information about express shipping but doesn't directly compare it to standard shipping.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This provides additional information about express shipping but doesn't directly compare it to standard shipping.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0062275,
+                    "inputTokenCount": 1655,
+                    "outputTokenCount": 209,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\",\n    \"Overnight shipping delivers the next business day and costs $24.99.\"\n] \n \nClaims:\n[\n    \"Standard shipping takes 3\u20135 business days and is free on orders over $50.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 4.0686656209945795,
+            "evaluationCost": 0.011145,
+            "order": 6
+        },
+        {
+            "name": "core-008",
+            "input": "How long does international shipping take?",
+            "actualOutput": "International orders are shipped via courier and typically take 10\u201321 business days to arrive. Please note that customs duties and import taxes are the buyer's responsibility.",
+            "expectedOutput": "International orders ship via courier and take 10\u201321 business days.",
+            "retrievalContext": [
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about international shipping times without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.004342500000000001,
+                    "inputTokenCount": 1113,
+                    "outputTokenCount": 156,
+                    "verboseLogs": "Statements:\n[\n    \"International orders are shipped via courier.\",\n    \"Orders typically take 10\u201321 business days to arrive.\",\n    \"Customs duties are the buyer's responsibility.\",\n    \"Import taxes are the buyer's responsibility.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement provides information about the shipping method but not the duration.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement is related to costs associated with shipping but not the duration.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement is related to costs associated with shipping but not the duration.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006215,
+                    "inputTokenCount": 1662,
+                    "outputTokenCount": 206,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"International orders ship via courier and take 10\u201321 business days.\",\n    \"Customs duties and import taxes are the buyer's responsibility for international orders.\",\n    \"The company ships to over 50 countries.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\"\n] \n \nClaims:\n[\n    \"International orders are shipped via courier and typically take 10\u201321 business days to arrive.\",\n    \"Customs duties and import taxes are the buyer's responsibility.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.972724892999395,
+            "evaluationCost": 0.010557500000000001,
+            "order": 7
+        },
+        {
+            "name": "core-009",
+            "input": "Who pays customs duties and import taxes on international orders?",
+            "actualOutput": "Customs duties and import taxes on international orders are the buyer's responsibility.",
+            "expectedOutput": "The buyer is responsible for customs duties and import taxes.",
+            "retrievalContext": [
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the question about who pays customs duties and import taxes on international orders without any irrelevant information. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0037225000000000005,
+                    "inputTokenCount": 1089,
+                    "outputTokenCount": 100,
+                    "verboseLogs": "Statements:\n[\n    \"Customs duties on international orders are the buyer's responsibility.\",\n    \"Import taxes on international orders are the buyer's responsibility.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0058925,
+                    "inputTokenCount": 1629,
+                    "outputTokenCount": 182,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"International orders ship via courier and take 10\u201321 business days.\",\n    \"Customs duties and import taxes are the buyer's responsibility for international orders.\",\n    \"The company ships to over 50 countries.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\"\n] \n \nClaims:\n[\n    \"Customs duties and import taxes on international orders are the buyer's responsibility.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.5671754499999224,
+            "evaluationCost": 0.009615,
+            "order": 8
+        },
+        {
+            "name": "core-010",
+            "input": "How many countries do you ship to?",
+            "actualOutput": "ShopEasy ships to over 50 countries internationally.",
+            "expectedOutput": "We ship to over 50 countries.",
+            "retrievalContext": [
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about shipping destinations without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0032700000000000003,
+                    "inputTokenCount": 1064,
+                    "outputTokenCount": 61,
+                    "verboseLogs": "Statements:\n[\n    \"ShopEasy ships to over 50 countries internationally.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.005817500000000001,
+                    "inputTokenCount": 1619,
+                    "outputTokenCount": 177,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"International orders ship via courier and take 10\u201321 business days.\",\n    \"Customs duties and import taxes are the buyer's responsibility for international orders.\",\n    \"The company ships to over 50 countries.\",\n    \"Standard shipping takes 3\u20135 business days.\",\n    \"Orders over $50 qualify for free standard shipping.\",\n    \"Tracking information is emailed once the order ships.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\"\n] \n \nClaims:\n[\n    \"ShopEasy ships to over 50 countries internationally.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.5596363079966977,
+            "evaluationCost": 0.009087500000000002,
+            "order": 9
+        },
+        {
+            "name": "core-011",
+            "input": "What is the return policy for electronics?",
+            "actualOutput": "Electronics can be returned within 15 days of purchase, but only if the item is unopened and in its original packaging. Opened electronics are non-returnable unless they are faulty, and returns outside the 15-day window are not accepted.",
+            "expectedOutput": "Electronics can be returned within 15 days of purchase if the item is unopened and in its original packaging.",
+            "retrievalContext": [
+                "[returns-electronics] Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted.",
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the question about the return policy for electronics without any irrelevant information. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0042925,
+                    "inputTokenCount": 1145,
+                    "outputTokenCount": 143,
+                    "verboseLogs": "Statements:\n[\n    \"Electronics can be returned within 15 days of purchase.\",\n    \"Returns are only accepted if the item is unopened and in its original packaging.\",\n    \"Opened electronics are non-returnable unless they are faulty.\",\n    \"Returns outside the 15-day window are not accepted.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0069175,
+                    "inputTokenCount": 1747,
+                    "outputTokenCount": 255,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Electronics can be returned within 15 days of purchase if unopened and in original packaging.\",\n    \"Opened electronics are non-returnable unless faulty.\",\n    \"Returns of electronics outside the 15-day window are not accepted.\",\n    \"Customers should contact support within 48 hours if an item arrives damaged or defective.\",\n    \"ShopEasy will arrange a free return for damaged or defective items and send a replacement or issue a full refund.\",\n    \"Furniture can be returned within 30 days of purchase if not assembled and in original packaging.\",\n    \"Assembled furniture cannot be returned unless defective.\",\n    \"Return shipping costs for furniture are the customer's responsibility.\"\n] \n \nClaims:\n[\n    \"Electronics can be returned within 15 days of purchase if the item is unopened and in its original packaging.\",\n    \"Opened electronics are non-returnable unless they are faulty.\",\n    \"Returns outside the 15-day window are not accepted.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 4.134526754001854,
+            "evaluationCost": 0.011210000000000001,
+            "order": 10
+        },
+        {
+            "name": "core-012",
+            "input": "I opened my headphones and I don't like them. Can I return them?",
+            "actualOutput": "Unfortunately, opened electronics are non-returnable unless the item is faulty. Since you've already opened the headphones and they are not defective, they would not be eligible for a return under our policy.",
+            "expectedOutput": "No. Opened electronics are non-returnable unless they are faulty.",
+            "retrievalContext": [
+                "[returns-electronics] Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about returning the headphones without any irrelevant information. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0043100000000000005,
+                    "inputTokenCount": 1132,
+                    "outputTokenCount": 148,
+                    "verboseLogs": "Statements:\n[\n    \"Opened electronics are non-returnable unless the item is faulty.\",\n    \"The headphones have been opened and are not defective.\",\n    \"The headphones are not eligible for a return under our policy.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement provides a general policy that may apply, but does not directly address the specific situation of the user.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This statement describes the condition of the headphones but does not directly address the return policy.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006155000000000001,
+                    "inputTokenCount": 1562,
+                    "outputTokenCount": 225,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Electronics can be returned within 15 days of purchase.\",\n    \"The item must be unopened and in its original packaging to be eligible for return.\",\n    \"Opened electronics are non-returnable unless they are faulty.\",\n    \"Returns are not accepted outside the 15-day window.\"\n] \n \nClaims:\n[\n    \"Opened electronics are non-returnable unless the item is faulty.\",\n    \"The headphones have been opened and are not defective.\",\n    \"The headphones are not eligible for a return under the policy.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The claim states the headphones have been opened and are not defective, which aligns with the context that opened electronics are non-returnable unless faulty. However, it does not explicitly state whether a return is being attempted within the 15-day window.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.7866772870038403,
+            "evaluationCost": 0.010465000000000002,
+            "order": 11
+        },
+        {
+            "name": "core-013",
+            "input": "How long do I have to return a jacket?",
+            "actualOutput": "You have 30 days from the date of purchase to return a jacket, as long as all original tags are still attached and the item has not been worn or washed.",
+            "expectedOutput": "Clothing can be returned within 30 days of purchase with all original tags still attached.",
+            "retrievalContext": [
+                "[returns-clothing] Clothing return policy: Clothing items can be returned within 30 days of purchase with all original tags still attached. Items that have been worn or washed are not eligible for return.",
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery.",
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about the return period for a jacket, with no irrelevant information included. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.004615,
+                    "inputTokenCount": 1126,
+                    "outputTokenCount": 180,
+                    "verboseLogs": "Statements:\n[\n    \"You have 30 days from the date of purchase to return a jacket.\",\n    \"All original tags must be attached for a return.\",\n    \"The item must not have been worn.\",\n    \"The item must not have been washed.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While this is important for a return, it doesn't directly address the time frame for returning a jacket.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This is a condition for return eligibility but doesn't specify the return period.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This is another condition for return eligibility but doesn't specify the return period.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions present, indicating a perfect alignment between the actual output and the retrieval context. Great job maintaining accuracy and consistency!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006777500000000001,
+                    "inputTokenCount": 1699,
+                    "outputTokenCount": 253,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Clothing items can be returned within 30 days of purchase if all original tags are still attached.\",\n    \"Worn or washed clothing items are not eligible for return.\",\n    \"Jewellery and personalised items are non-returnable unless they are received in a damaged or incorrect condition.\",\n    \"Furniture can be returned within 30 days of purchase if it has not been assembled and is in its original packaging.\",\n    \"Assembled furniture cannot be returned unless it is defective.\",\n    \"Return shipping costs for furniture are the customer's responsibility.\"\n] \n \nClaims:\n[\n    \"You have 30 days from the date of purchase to return a jacket.\",\n    \"The jacket must have all original tags still attached to be eligible for return.\",\n    \"The jacket must not have been worn to be eligible for return.\",\n    \"The jacket must not have been washed to be eligible for return.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.9853421109946794,
+            "evaluationCost": 0.011392500000000002,
+            "order": 12
+        },
+        {
+            "name": "core-014",
+            "input": "I wore a dress once. Can I still return it?",
+            "actualOutput": "Unfortunately, worn items are not eligible for return. ShopEasy's clothing return policy only accepts items that have not been worn or washed, and that still have all original tags attached.",
+            "expectedOutput": "No. Clothing that has been worn or washed is not eligible for return.",
+            "retrievalContext": [
+                "[returns-clothing] Clothing return policy: Clothing items can be returned within 30 days of purchase with all original tags still attached. Items that have been worn or washed are not eligible for return.",
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about returning a dress after wearing it, with no irrelevant information included. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00461,
+                    "inputTokenCount": 1140,
+                    "outputTokenCount": 176,
+                    "verboseLogs": "Statements:\n[\n    \"Worn items are not eligible for return.\",\n    \"ShopEasy's clothing return policy only accepts items that have not been worn.\",\n    \"Items must not have been washed to be eligible for return.\",\n    \"All original tags must be attached for a return to be accepted.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement is related to return eligibility but does not directly address the issue of wearing the item.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While relevant to return conditions, it does not directly address the issue of the item being worn.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0064175,
+                    "inputTokenCount": 1635,
+                    "outputTokenCount": 233,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Clothing items can be returned within 30 days of purchase.\",\n    \"Clothing items must have all original tags still attached to be eligible for return.\",\n    \"Clothing items that have been worn or washed are not eligible for return.\",\n    \"Jewellery items are non-returnable unless received in a damaged condition.\",\n    \"Personalised jewellery items are non-returnable unless received in an incorrect condition.\",\n    \"Customers are advised to inspect jewellery items upon delivery.\"\n] \n \nClaims:\n[\n    \"Worn items are not eligible for return according to ShopEasy's clothing return policy.\",\n    \"ShopEasy's clothing return policy only accepts items that have not been worn or washed.\",\n    \"Items must still have all original tags attached to be eligible for return under ShopEasy's clothing return policy.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.7064472010024474,
+            "evaluationCost": 0.011027499999999999,
+            "order": 13
+        },
+        {
+            "name": "core-015",
+            "input": "Can I return food items?",
+            "actualOutput": "Food and perishable items are non-returnable for safety and hygiene reasons. However, if your food order arrives damaged or spoiled, it would be handled under the damaged or defective items policy instead.",
+            "expectedOutput": "No. Food and perishable items are non-returnable for safety and hygiene reasons.",
+            "retrievalContext": [
+                "[returns-food] Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about returning food items without any irrelevant information. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0040375,
+                    "inputTokenCount": 1115,
+                    "outputTokenCount": 125,
+                    "verboseLogs": "Statements:\n[\n    \"Food and perishable items are non-returnable.\",\n    \"This is for safety and hygiene reasons.\",\n    \"Damaged or spoiled food orders are handled under the damaged or defective items policy.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While it provides context, it doesn't directly address the returnability of food items.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00536,
+                    "inputTokenCount": 1536,
+                    "outputTokenCount": 152,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Food and perishable items are non-returnable for safety and hygiene reasons.\",\n    \"Damaged or spoiled food orders are handled under the damaged or defective items policy.\"\n] \n \nClaims:\n[\n    \"Food and perishable items are non-returnable for safety and hygiene reasons.\",\n    \"If your food order arrives damaged or spoiled, it would be handled under the damaged or defective items policy instead.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 4.351794232999964,
+            "evaluationCost": 0.0093975,
+            "order": 14
+        },
+        {
+            "name": "core-016",
+            "input": "Can I return a sofa that is still in its box?",
+            "actualOutput": "Yes, you can return a sofa that is still in its original box, as long as it is within 30 days of purchase. Please note that return shipping costs are your responsibility.",
+            "expectedOutput": "Yes. Furniture can be returned within 30 days of purchase if it has not been assembled and is in its original packaging.",
+            "retrievalContext": [
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about returning a sofa still in its box, with no irrelevant information included. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.004445,
+                    "inputTokenCount": 1122,
+                    "outputTokenCount": 164,
+                    "verboseLogs": "Statements:\n[\n    \"You can return a sofa that is still in its original box.\",\n    \"The return must be within 30 days of purchase.\",\n    \"Return shipping costs are your responsibility.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While the statement provides additional information about the return policy, it does not directly address whether a sofa in its box can be returned.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This statement provides supporting information about the return process but does not directly answer the question about returning a sofa in its box.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.005750000000000001,
+                    "inputTokenCount": 1564,
+                    "outputTokenCount": 184,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Furniture can be returned within 30 days of purchase.\",\n    \"Furniture must not be assembled to be eligible for return.\",\n    \"Furniture must be in its original packaging to be eligible for return.\",\n    \"Assembled furniture cannot be returned unless it is defective.\",\n    \"Return shipping costs are the customer's responsibility.\"\n] \n \nClaims:\n[\n    \"You can return a sofa that is still in its original box.\",\n    \"The return must be within 30 days of purchase.\",\n    \"Return shipping costs are the responsibility of the customer.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.4600807189999614,
+            "evaluationCost": 0.010195000000000001,
+            "order": 15
+        },
+        {
+            "name": "core-017",
+            "input": "I already assembled a wardrobe. Can I return it?",
+            "actualOutput": "Unfortunately, assembled furniture cannot be returned unless it is defective. If your wardrobe has a defect, you may still be eligible for a return.",
+            "expectedOutput": "No. Assembled furniture cannot be returned unless it is defective.",
+            "retrievalContext": [
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about returning an assembled wardrobe without any irrelevant information. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.003975,
+                    "inputTokenCount": 1106,
+                    "outputTokenCount": 121,
+                    "verboseLogs": "Statements:\n[\n    \"Assembled furniture cannot be returned unless it is defective.\",\n    \"If your wardrobe has a defect, you may be eligible for a return.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The statement directly addresses the return policy for assembled furniture.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The statement provides information on the conditions under which a return is possible.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00596,
+                    "inputTokenCount": 1548,
+                    "outputTokenCount": 209,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Furniture can be returned within 30 days of purchase.\",\n    \"Furniture must not be assembled to be eligible for return.\",\n    \"Furniture must be in its original packaging to be eligible for return.\",\n    \"Assembled furniture cannot be returned unless it is defective.\",\n    \"Return shipping costs are the customer's responsibility.\"\n] \n \nClaims:\n[\n    \"Assembled furniture cannot be returned unless it is defective.\",\n    \"If a wardrobe has a defect, it may still be eligible for a return.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The claim is vague and does not specify whether the wardrobe is assembled or not. If assembled, it can only be returned if defective, which aligns with the context. However, the claim does not explicitly state this condition.\"\n    }\n]"
+                }
+            ],
+            "runDuration": 4.223962980002398,
+            "evaluationCost": 0.009935,
+            "order": 16
+        },
+        {
+            "name": "core-018",
+            "input": "Who pays for return shipping when I return furniture?",
+            "actualOutput": "For furniture returns, return shipping costs are the customer's responsibility. However, if the furniture arrives damaged or defective, ShopEasy will arrange a free return instead.",
+            "expectedOutput": "The customer pays: return shipping costs for furniture are the customer's responsibility.",
+            "retrievalContext": [
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility.",
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response directly and accurately addressed the question about who pays for return shipping when returning furniture, without any irrelevant information.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.003987500000000001,
+                    "inputTokenCount": 1119,
+                    "outputTokenCount": 119,
+                    "verboseLogs": "Statements:\n[\n    \"Return shipping costs for furniture are the customer's responsibility.\",\n    \"If the furniture arrives damaged, ShopEasy will arrange a free return.\",\n    \"If the furniture is defective, ShopEasy will arrange a free return.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0065875000000000005,
+                    "inputTokenCount": 1703,
+                    "outputTokenCount": 233,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Furniture can be returned within 30 days of purchase if it has not been assembled and is in its original packaging.\",\n    \"Assembled furniture cannot be returned unless it is defective.\",\n    \"Return shipping costs for furniture are the customer's responsibility.\",\n    \"Customers should contact support within 48 hours if an item arrives damaged or defective.\",\n    \"ShopEasy will arrange a free return for damaged or defective items.\",\n    \"ShopEasy will send a replacement or issue a full refund for damaged or defective items.\",\n    \"Express shipping takes 1\u20132 business days and costs $12.99.\",\n    \"Express orders placed before 2 PM are dispatched the same day.\"\n] \n \nClaims:\n[\n    \"For furniture returns, return shipping costs are the customer's responsibility.\",\n    \"If the furniture arrives damaged or defective, ShopEasy will arrange a free return instead.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 4.0881157999974675,
+            "evaluationCost": 0.010575000000000001,
+            "order": 17
+        },
+        {
+            "name": "core-019",
+            "input": "Can I return an engraved necklace?",
+            "actualOutput": "Unfortunately, engraved necklaces are considered personalised items and are non-returnable. The only exceptions are if the item was received damaged or incorrect.",
+            "expectedOutput": "No. Jewellery and personalised items are non-returnable unless they were received in a damaged or incorrect condition.",
+            "retrievalContext": [
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+            ],
+            "flaky": false,
+            "success": false,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the question about returning an engraved necklace without any irrelevant information. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0048325,
+                    "inputTokenCount": 1109,
+                    "outputTokenCount": 206,
+                    "verboseLogs": "Statements:\n[\n    \"Engraved necklaces are considered personalized items.\",\n    \"Engraved necklaces are non-returnable.\",\n    \"Exceptions are made if the item was received damaged.\",\n    \"Exceptions are made if the item was incorrect.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The statement provides relevant information about the nature of engraved necklaces, which is crucial for understanding return policies.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"This statement directly addresses the return policy for engraved necklaces, indicating they are non-returnable.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While this statement does not directly address the return policy for engraved necklaces, it provides supporting information about potential exceptions.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"Similar to the previous statement, this provides supporting information about exceptions, which could be relevant depending on the context of the return request.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": false,
+                    "score": 0.5,
+                    "reason": "The score is 0.50 because the actual output incorrectly adds 'damaged' as an exception for returning engraved necklaces, which is not mentioned in the retrieval context. The context only allows returns for incorrect conditions, not damaged ones.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0059050000000000005,
+                    "inputTokenCount": 1562,
+                    "outputTokenCount": 200,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Jewellery items are non-returnable unless they are received in a damaged condition.\",\n    \"Personalised items are non-returnable unless they are received in an incorrect condition.\",\n    \"Customers are advised to inspect jewellery items upon delivery.\"\n] \n \nClaims:\n[\n    \"Engraved necklaces are considered personalized items and are non-returnable.\",\n    \"The only exceptions for returning engraved necklaces are if the item was received damaged or incorrect.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"The retrieval context states that personalized items, including engraved necklaces, are non-returnable unless they are received in an incorrect condition. The claim incorrectly adds 'damaged' as an exception for returning engraved necklaces.\"\n    }\n]"
+                }
+            ],
+            "runDuration": 3.785896410998248,
+            "evaluationCost": 0.0107375,
+            "order": 18
+        },
+        {
+            "name": "core-020",
+            "input": "How long does it take to get my refund?",
+            "actualOutput": "Once your return is approved, refunds are issued to your original payment method within 5\u20137 business days. If you'd prefer store credit instead, that is processed within 1 business day.",
+            "expectedOutput": "Approved returns are refunded to the original payment method within 5\u20137 business days.",
+            "retrievalContext": [
+                "[refunds] Refund policy: Approved returns are refunded to the original payment method within 5\u20137 business days. Store credit is available as an alternative and is processed within 1 business day.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about refund processing time without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0039725,
+                    "inputTokenCount": 1121,
+                    "outputTokenCount": 117,
+                    "verboseLogs": "Statements:\n[\n    \"Refunds are issued to your original payment method within 5\u20137 business days once your return is approved.\",\n    \"Store credit is processed within 1 business day if preferred.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement provides information about store credit processing, which is related but not directly answering the question about refund timelines.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006085000000000001,
+                    "inputTokenCount": 1630,
+                    "outputTokenCount": 201,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Approved returns are refunded to the original payment method within 5\u20137 business days.\",\n    \"Store credit is available as an alternative to refunds and is processed within 1 business day.\",\n    \"Orders can be cancelled within 1 hour of placement for a full refund.\",\n    \"After 1 hour, orders enter fulfilment and cannot be cancelled.\",\n    \"Contact support immediately if you need to cancel an order.\"\n] \n \nClaims:\n[\n    \"Refunds are issued to your original payment method within 5\u20137 business days once your return is approved.\",\n    \"Store credit is processed within 1 business day if preferred over a refund to the original payment method.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.785471208000672,
+            "evaluationCost": 0.0100575,
+            "order": 19
+        },
+        {
+            "name": "core-021",
+            "input": "Can I get store credit instead of a refund?",
+            "actualOutput": "Yes, store credit is available as an alternative to a refund to your original payment method. If you choose store credit, it will be processed within 1 business day, compared to 5\u20137 business days for a refund to your original payment method.",
+            "expectedOutput": "Yes. Store credit is available as an alternative and is processed within 1 business day.",
+            "retrievalContext": [
+                "[refunds] Refund policy: Approved returns are refunded to the original payment method within 5\u20137 business days. Store credit is available as an alternative and is processed within 1 business day."
+            ],
+            "flaky": false,
+            "success": false,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": false,
+                    "score": 0.6666666666666666,
+                    "reason": "The score is 0.67 because while the response partially addresses the question about store credit, it includes irrelevant information about refunds that doesn't directly answer the query. This distracts from the main focus, preventing a higher score. However, the relevant parts of the response still provide useful information, maintaining a moderate score.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00487,
+                    "inputTokenCount": 1164,
+                    "outputTokenCount": 196,
+                    "verboseLogs": "Statements:\n[\n    \"Store credit is available as an alternative to a refund.\",\n    \"Store credit will be processed within 1 business day.\",\n    \"Refunds to the original payment method take 5\u20137 business days.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While it provides information on the processing time for store credit, it doesn't directly address the option of choosing store credit over a refund.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement is about refunds, not store credit, and does not address the option of choosing store credit instead of a refund.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0057375,
+                    "inputTokenCount": 1571,
+                    "outputTokenCount": 181,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Approved returns are refunded to the original payment method.\",\n    \"Refunds to the original payment method take 5\u20137 business days.\",\n    \"Store credit is available as an alternative to refunds.\",\n    \"Store credit is processed within 1 business day.\"\n] \n \nClaims:\n[\n    \"Store credit is available as an alternative to a refund to your original payment method.\",\n    \"If you choose store credit, it will be processed within 1 business day.\",\n    \"A refund to your original payment method takes 5\u20137 business days.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.9026927090017125,
+            "evaluationCost": 0.0106075,
+            "order": 20
+        },
+        {
+            "name": "core-022",
+            "input": "My item arrived damaged. What should I do?",
+            "actualOutput": "If your item arrived damaged, please contact ShopEasy support within 48 hours of delivery. We'll arrange a free return and either send you a replacement or issue a full refund.",
+            "expectedOutput": "Contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+            "retrievalContext": [
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+                "[returns-food] Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead.",
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addressed the input without any irrelevant statements. Great job on staying focused and providing a clear, concise answer!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0042525,
+                    "inputTokenCount": 1121,
+                    "outputTokenCount": 145,
+                    "verboseLogs": "Statements:\n[\n    \"If your item arrived damaged, contact ShopEasy support within 48 hours of delivery.\",\n    \"We'll arrange a free return.\",\n    \"We will either send you a replacement or issue a full refund.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement implies a solution but lacks direct instruction on what the user should do.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement provides potential outcomes but does not directly address the user's immediate action.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006690000000000001,
+                    "inputTokenCount": 1696,
+                    "outputTokenCount": 245,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Customers should contact support within 48 hours if an item arrives damaged or defective.\",\n    \"ShopEasy will arrange a free return for damaged or defective items.\",\n    \"ShopEasy will send a replacement or issue a full refund for damaged or defective items.\",\n    \"Food and perishable items are non-returnable for safety and hygiene reasons.\",\n    \"Damaged or spoiled food orders are handled under the damaged or defective items policy.\",\n    \"Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition.\",\n    \"Customers are advised to inspect jewellery items upon delivery.\"\n] \n \nClaims:\n[\n    \"If your item arrived damaged, please contact ShopEasy support within 48 hours of delivery.\",\n    \"ShopEasy will arrange a free return for damaged items.\",\n    \"ShopEasy will either send a replacement or issue a full refund for damaged items.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.9763033510025707,
+            "evaluationCost": 0.0109425,
+            "order": 21
+        },
+        {
+            "name": "core-023",
+            "input": "My food order arrived spoiled. Can I get my money back?",
+            "actualOutput": "Yes, since your food arrived spoiled, it falls under our damaged or defective items policy. Please contact support within 48 hours of delivery, and ShopEasy will issue a full refund (or send a replacement) at no cost to you.",
+            "expectedOutput": "Food is normally non-returnable, but a food order that arrives damaged or spoiled is covered by the damaged or defective items policy: contact support within 48 hours of delivery and ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+            "retrievalContext": [
+                "[returns-food] Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the concern about getting a refund for a spoiled food order, with no irrelevant information included. Great job on staying focused and relevant!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.004647500000000001,
+                    "inputTokenCount": 1147,
+                    "outputTokenCount": 178,
+                    "verboseLogs": "Statements:\n[\n    \"The food arrived spoiled.\",\n    \"It falls under the damaged or defective items policy.\",\n    \"Contact support within 48 hours of delivery.\",\n    \"ShopEasy will issue a full refund.\",\n    \"A replacement can be sent at no cost.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The statement implies a policy that might be relevant, but it doesn't directly address the refund question.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While offering a replacement is related, it doesn't directly answer the question about getting a refund.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006985000000000001,
+                    "inputTokenCount": 1742,
+                    "outputTokenCount": 263,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Food and perishable items are non-returnable for safety and hygiene reasons.\",\n    \"A food order that arrives damaged or spoiled is handled under the damaged or defective items policy.\",\n    \"Orders can be cancelled within 1 hour of placement for a full refund.\",\n    \"After 1 hour, the order enters fulfilment and cannot be cancelled.\",\n    \"Customers should contact support immediately if they need to cancel an order.\",\n    \"If an item arrives damaged or defective, customers should contact support within 48 hours of delivery.\",\n    \"ShopEasy will arrange a free return for damaged or defective items.\",\n    \"ShopEasy will send a replacement or issue a full refund for damaged or defective items.\"\n] \n \nClaims:\n[\n    \"Since your food arrived spoiled, it falls under our damaged or defective items policy.\",\n    \"Please contact support within 48 hours of delivery.\",\n    \"ShopEasy will issue a full refund or send a replacement at no cost to you.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 4.015139429997362,
+            "evaluationCost": 0.0116325,
+            "order": 22
+        },
+        {
+            "name": "core-024",
+            "input": "Can I cancel my order?",
+            "actualOutput": "Yes, you can cancel your order within 1 hour of placing it for a full refund. After that 1-hour window, the order enters fulfilment and can no longer be cancelled, so please contact support immediately if you need to cancel.",
+            "expectedOutput": "Yes, within 1 hour of placing it, for a full refund. After 1 hour the order enters fulfilment and cannot be cancelled.",
+            "retrievalContext": [
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[shipping-method-change] Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the question about order cancellation without any irrelevant information. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00436,
+                    "inputTokenCount": 1140,
+                    "outputTokenCount": 151,
+                    "verboseLogs": "Statements:\n[\n    \"You can cancel your order within 1 hour of placing it for a full refund.\",\n    \"After the 1-hour window, the order enters fulfillment.\",\n    \"Orders can no longer be cancelled after entering fulfillment.\",\n    \"Contact support immediately if you need to cancel.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"This statement provides additional context about the order process but does not directly address the ability to cancel.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.006345000000000001,
+                    "inputTokenCount": 1614,
+                    "outputTokenCount": 231,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Orders can be cancelled within 1 hour of placement for a full refund.\",\n    \"After 1 hour, the order enters fulfilment and cannot be cancelled.\",\n    \"Once an order has been shipped, the shipping method cannot be changed.\",\n    \"Contact support immediately if you need to cancel an order.\"\n] \n \nClaims:\n[\n    \"You can cancel your order within 1 hour of placing it for a full refund.\",\n    \"After the 1-hour window, the order enters fulfillment and can no longer be cancelled.\",\n    \"Contact support immediately if you need to cancel after the 1-hour window.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"The retrieval context advises contacting support immediately if you need to cancel an order, but it does not specify that contacting support will allow cancellation after the 1-hour window.\"\n    }\n]"
+                }
+            ],
+            "runDuration": 3.6213082679969375,
+            "evaluationCost": 0.010705000000000001,
+            "order": 23
+        },
+        {
+            "name": "core-025",
+            "input": "I placed my order three hours ago. Can I still cancel it?",
+            "actualOutput": "Unfortunately, since your order was placed three hours ago, it is outside the 1-hour cancellation window. Once that window has passed, the order enters fulfilment and can no longer be cancelled.",
+            "expectedOutput": "No. Orders can only be cancelled within 1 hour of placement. After that the order enters fulfilment and cannot be cancelled.",
+            "retrievalContext": [
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[shipping-method-change] Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because the response perfectly addresses the input without any irrelevant statements, providing a clear and concise answer to the question about order cancellation. Great job!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00479,
+                    "inputTokenCount": 1136,
+                    "outputTokenCount": 195,
+                    "verboseLogs": "Statements:\n[\n    \"The order was placed three hours ago.\",\n    \"It is outside the 1-hour cancellation window.\",\n    \"Once the window has passed, the order enters fulfilment.\",\n    \"The order can no longer be cancelled.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"This statement confirms the time frame of the order placement, which is relevant to determining cancellation eligibility.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"This statement provides information about the cancellation policy, which is directly relevant to the question.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While this statement provides context about the order process, it does not directly address the ability to cancel the order.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"This statement directly answers the question about the possibility of cancelling the order.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0058674999999999995,
+                    "inputTokenCount": 1591,
+                    "outputTokenCount": 189,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Orders can be cancelled within 1 hour of placement for a full refund.\",\n    \"After 1 hour, the order enters fulfilment and cannot be cancelled.\",\n    \"Once an order has been shipped, the shipping method cannot be changed.\"\n] \n \nClaims:\n[\n    \"The order was placed three hours ago.\",\n    \"The order is outside the 1-hour cancellation window.\",\n    \"Once the 1-hour cancellation window has passed, the order enters fulfilment.\",\n    \"Orders that have entered fulfilment can no longer be cancelled.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.571788666995417,
+            "evaluationCost": 0.0106575,
+            "order": 24
+        },
+        {
+            "name": "core-026",
+            "input": "What stages does an order go through after I place it?",
+            "actualOutput": "After you place an order, it goes through three stages: **Processing**, **Shipped**, and **Delivered**. You can check your order's current status at any time by providing your order ID to the support team.",
+            "expectedOutput": "An order goes through three stages: Processing, Shipped, and Delivered.",
+            "retrievalContext": [
+                "[order-status] Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Answer Relevancy",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.75,
+                    "reason": "The score is 0.75 because the response mostly addresses the stages an order goes through after placement, which aligns well with the input question. However, the inclusion of a statement about checking the order status slightly detracts from the focus, preventing a higher score.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.005265000000000001,
+                    "inputTokenCount": 1170,
+                    "outputTokenCount": 234,
+                    "verboseLogs": "Statements:\n[\n    \"After placing an order, it goes through three stages.\",\n    \"The stages are Processing, Shipped, and Delivered.\",\n    \"You can check your order's current status at any time.\",\n    \"Provide your order ID to the support team to check the status.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The statement directly addresses the input question by indicating the number of stages an order goes through.\"\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": \"The statement directly lists the stages an order goes through, which is relevant to the input question.\"\n    },\n    {\n        \"verdict\": \"borderline\",\n        \"reason\": \"While this statement provides useful information, it does not directly answer the question about the stages of an order.\"\n    },\n    {\n        \"verdict\": \"no\",\n        \"reason\": \"This statement is about checking the order status, which is not directly related to the stages an order goes through.\"\n    }\n]"
+                },
+                {
+                    "name": "Faithfulness",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 1.0,
+                    "reason": "The score is 1.00 because there are no contradictions between the actual output and the retrieval context. Everything aligns perfectly, showcasing a high level of accuracy and consistency. Keep up the great work!",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0061725,
+                    "inputTokenCount": 1653,
+                    "outputTokenCount": 204,
+                    "verboseLogs": "Truths (limit=None):\n[\n    \"Orders are tracked by order ID.\",\n    \"Orders go through three stages: Processing, Shipped, and Delivered.\",\n    \"Customers can check their order status by providing their order ID to the support agent.\",\n    \"Orders can be cancelled within 1 hour of placement for a full refund.\",\n    \"After 1 hour, orders enter fulfilment and cannot be cancelled.\",\n    \"Customers should contact support immediately if they need to cancel an order.\"\n] \n \nClaims:\n[\n    \"After you place an order, it goes through three stages: Processing, Shipped, and Delivered.\",\n    \"You can check your order's current status at any time by providing your order ID to the support team.\"\n] \n \nVerdicts:\n[\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    },\n    {\n        \"verdict\": \"yes\",\n        \"reason\": null\n    }\n]"
+                }
+            ],
+            "runDuration": 3.8432513700026902,
+            "evaluationCost": 0.0114375,
+            "order": 25
+        }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+        {
+            "metric": "Answer Relevancy",
+            "scores": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.6666666666666666,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.75
+            ],
+            "passes": 25,
+            "fails": 1,
+            "errors": 0
+        },
+        {
+            "metric": "Faithfulness",
+            "scores": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.5,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "passes": 25,
+            "fails": 1,
+            "errors": 0
+        }
+    ],
+    "identifier": "generation",
+    "prompts": [],
+    "testPassed": 24,
+    "testFailed": 2,
+    "runDuration": 16.489866748001077,
+    "evaluationCost": 0.27147999999999994,
+    "official": false
+}

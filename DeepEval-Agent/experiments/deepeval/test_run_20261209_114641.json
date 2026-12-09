@@ -1,0 +1,979 @@
+{
+    "testCases": [
+        {
+            "name": "core-001",
+            "input": "How long does standard shipping take?",
+            "actualOutput": "Standard shipping takes 3\u20135 business days. Once your order ships, you'll receive an email with tracking information.",
+            "expectedOutput": "Standard shipping takes 3\u20135 business days.",
+            "retrievalContext": [
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9023330768808482,
+                    "reason": "The actual output correctly states the key fact that standard shipping takes 3\u20135 business days, fully matching the expected output. The additional detail about receiving an email with tracking information does not contradict or alter the meaning of the expected response.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017175000000000003,
+                    "inputTokenCount": 427,
+                    "outputTokenCount": 65,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9023330768808482"
+                }
+            ],
+            "runDuration": 1.3503276909978013,
+            "evaluationCost": 0.0017175000000000003,
+            "order": 0
+        },
+        {
+            "name": "core-002",
+            "input": "How long does express shipping take and what does it cost?",
+            "actualOutput": "Express shipping takes 1\u20132 business days and costs $12.99. If you place your order before 2 PM, it will be dispatched the same day.",
+            "expectedOutput": "Express shipping takes 1\u20132 business days and costs $12.99.",
+            "retrievalContext": [
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8973644647153882,
+                    "reason": "The actual output correctly states the key facts about express shipping taking 1\u20132 business days and costing $12.99, fully matching the expected output in substance. The additional detail about same-day dispatch does not contradict or alter the meaning of the expected information.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018225000000000001,
+                    "inputTokenCount": 449,
+                    "outputTokenCount": 70,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8973644647153882"
+                }
+            ],
+            "runDuration": 1.6327293329959502,
+            "evaluationCost": 0.0018225000000000001,
+            "order": 1
+        },
+        {
+            "name": "core-003",
+            "input": "If I place an express order at 1 PM, will it be dispatched today?",
+            "actualOutput": "Yes! Express orders placed before 2 PM are dispatched the same day, so an order placed at 1 PM will be dispatched today.",
+            "expectedOutput": "Yes. Express orders placed before 2 PM are dispatched the same day.",
+            "retrievalContext": [
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9034100425712313,
+                    "reason": "The actual output correctly states that express orders placed before 2 PM are dispatched the same day, matching the expected output. The additional detail about the specific order time does not alter the meaning.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016775000000000002,
+                    "inputTokenCount": 447,
+                    "outputTokenCount": 56,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9034100425712313"
+                }
+            ],
+            "runDuration": 1.276442988004419,
+            "evaluationCost": 0.0016775000000000002,
+            "order": 2
+        },
+        {
+            "name": "core-004",
+            "input": "What is the fastest shipping option and how much is it?",
+            "actualOutput": "The fastest shipping option is **Overnight Shipping**, which delivers by the next business day and costs $24.99.",
+            "expectedOutput": "Overnight shipping is the fastest option. It delivers the next business day and costs $24.99.",
+            "retrievalContext": [
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9256831991387517,
+                    "reason": "The actual output correctly states that the fastest shipping option is Overnight Shipping, which delivers by the next business day and costs $24.99. This matches the expected output in substance, with no errors, although the wording is slightly different.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017600000000000003,
+                    "inputTokenCount": 444,
+                    "outputTokenCount": 65,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9256831991387517"
+                }
+            ],
+            "runDuration": 1.5199872450029943,
+            "evaluationCost": 0.0017600000000000003,
+            "order": 3
+        },
+        {
+            "name": "core-005",
+            "input": "Can I change the shipping method after my order has shipped?",
+            "actualOutput": "Unfortunately, once an order has been shipped, the shipping method can no longer be changed.",
+            "expectedOutput": "No. Once an order has been shipped, the shipping method cannot be changed.",
+            "retrievalContext": [
+                "[shipping-method-change] Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[order-status] Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.912085323249047,
+                    "reason": "The actual output correctly states that the shipping method cannot be changed after an order has been shipped, matching the expected output in substance. There are no errors or contradictions, but the wording is slightly different.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016625000000000001,
+                    "inputTokenCount": 433,
+                    "outputTokenCount": 58,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.912085323249047"
+                }
+            ],
+            "runDuration": 1.8284055909971357,
+            "evaluationCost": 0.0016625000000000001,
+            "order": 4
+        },
+        {
+            "name": "core-006",
+            "input": "Will I get tracking information for my order?",
+            "actualOutput": "Yes! Once your order ships, tracking information will be sent to you via email. You can also check your order status at any time by providing your order ID to our support team.",
+            "expectedOutput": "Yes. Tracking information is emailed once the order ships.",
+            "retrievalContext": [
+                "[order-status] Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8888758793492457,
+                    "reason": "The actual output correctly states that tracking information is emailed once the order ships, matching the expected output. It also provides additional detail about checking order status with an order ID, which does not contradict the expected output.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017100000000000001,
+                    "inputTokenCount": 444,
+                    "outputTokenCount": 60,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8888758793492457"
+                }
+            ],
+            "runDuration": 1.3877609109986224,
+            "evaluationCost": 0.0017100000000000001,
+            "order": 5
+        },
+        {
+            "name": "core-007",
+            "input": "What is the difference between standard and express shipping?",
+            "actualOutput": "Standard shipping takes 3\u20135 business days (free on orders over $50), while express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are also dispatched the same day.",
+            "expectedOutput": "Standard shipping takes 3\u20135 business days and is free on orders over $50. Express shipping takes 1\u20132 business days and costs $12.99.",
+            "retrievalContext": [
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-overnight] Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8821473097926719,
+                    "reason": "The actual output correctly states all key facts from the expected output regarding the shipping times and costs. It includes an additional detail about express orders being dispatched the same day if placed before 2 PM, which does not contradict or alter the meaning of the expected output.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018975,
+                    "inputTokenCount": 479,
+                    "outputTokenCount": 70,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8821473097926719"
+                }
+            ],
+            "runDuration": 1.5884387499972945,
+            "evaluationCost": 0.0018975,
+            "order": 6
+        },
+        {
+            "name": "core-008",
+            "input": "How long does international shipping take?",
+            "actualOutput": "International orders are shipped via courier and typically take 10\u201321 business days to arrive. Please note that customs duties and import taxes are the buyer's responsibility.",
+            "expectedOutput": "International orders ship via courier and take 10\u201321 business days.",
+            "retrievalContext": [
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8785027999474622,
+                    "reason": "The actual output correctly states the key fact that international orders take 10\u201321 business days to arrive, matching the expected output. The mention of customs duties and import taxes is extra detail that does not change the meaning.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017200000000000002,
+                    "inputTokenCount": 440,
+                    "outputTokenCount": 62,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8785027999474622"
+                }
+            ],
+            "runDuration": 1.4710701239964692,
+            "evaluationCost": 0.0017200000000000002,
+            "order": 7
+        },
+        {
+            "name": "core-009",
+            "input": "Who pays customs duties and import taxes on international orders?",
+            "actualOutput": "Customs duties and import taxes on international orders are the buyer's responsibility.",
+            "expectedOutput": "The buyer is responsible for customs duties and import taxes.",
+            "retrievalContext": [
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9228156502160927,
+                    "reason": "The actual output correctly states that the buyer is responsible for customs duties and import taxes, matching the expected output in substance. There are no errors or contradictions, but the wording is slightly different.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016200000000000003,
+                    "inputTokenCount": 424,
+                    "outputTokenCount": 56,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9228156502160927"
+                }
+            ],
+            "runDuration": 1.3784493619968998,
+            "evaluationCost": 0.0016200000000000003,
+            "order": 8
+        },
+        {
+            "name": "core-010",
+            "input": "How many countries do you ship to?",
+            "actualOutput": "ShopEasy ships to over 50 countries internationally.",
+            "expectedOutput": "We ship to over 50 countries.",
+            "retrievalContext": [
+                "[shipping-international] International shipping policy: International orders ship via courier and take 10\u201321 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries.",
+                "[shipping-standard] Standard shipping policy: Standard shipping takes 3\u20135 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9067546691139631,
+                    "reason": "The actual output correctly states the key fact that the company ships to over 50 countries, matching the expected output in substance. The inclusion of 'internationally' is extra detail that does not change the meaning.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016325,
+                    "inputTokenCount": 413,
+                    "outputTokenCount": 60,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9067546691139631"
+                }
+            ],
+            "runDuration": 1.7702345349971438,
+            "evaluationCost": 0.0016325,
+            "order": 9
+        },
+        {
+            "name": "core-011",
+            "input": "What is the return policy for electronics?",
+            "actualOutput": "Electronics can be returned within 15 days of purchase, but only if the item is unopened and in its original packaging. Opened electronics are non-returnable unless they are faulty, and returns outside the 15-day window are not accepted.",
+            "expectedOutput": "Electronics can be returned within 15 days of purchase if the item is unopened and in its original packaging.",
+            "retrievalContext": [
+                "[returns-electronics] Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted.",
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.7576341119173191,
+                    "reason": "The actual output includes all key facts from the expected output, stating that electronics can be returned within 15 days if unopened and in original packaging. It adds extra details about opened electronics and faulty items, which do not contradict the expected output but are not required.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018650000000000001,
+                    "inputTokenCount": 466,
+                    "outputTokenCount": 70,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.7576341119173191"
+                }
+            ],
+            "runDuration": 1.2607162290005363,
+            "evaluationCost": 0.0018650000000000001,
+            "order": 10
+        },
+        {
+            "name": "core-012",
+            "input": "I opened my headphones and I don't like them. Can I return them?",
+            "actualOutput": "Unfortunately, opened electronics are non-returnable unless the item is faulty. Since you've already opened the headphones and they are not defective, they would not be eligible for a return under our policy.",
+            "expectedOutput": "No. Opened electronics are non-returnable unless they are faulty.",
+            "retrievalContext": [
+                "[returns-electronics] Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8981453435487883,
+                    "reason": "The actual output correctly states that opened electronics are non-returnable unless faulty, matching the expected output. It includes an extra detail about the headphones not being defective, which does not change the meaning.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017050000000000004,
+                    "inputTokenCount": 454,
+                    "outputTokenCount": 57,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8981453435487883"
+                }
+            ],
+            "runDuration": 1.122609215999546,
+            "evaluationCost": 0.0017050000000000004,
+            "order": 11
+        },
+        {
+            "name": "core-013",
+            "input": "How long do I have to return a jacket?",
+            "actualOutput": "You have 30 days from the date of purchase to return a jacket, as long as all original tags are still attached and the item has not been worn or washed.",
+            "expectedOutput": "Clothing can be returned within 30 days of purchase with all original tags still attached.",
+            "retrievalContext": [
+                "[returns-clothing] Clothing return policy: Clothing items can be returned within 30 days of purchase with all original tags still attached. Items that have been worn or washed are not eligible for return.",
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery.",
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8683161486045886,
+                    "reason": "The actual output correctly states the key policy fact that jackets can be returned within 30 days of purchase with all original tags attached, matching the expected output. The additional detail about the item not being worn or washed does not contradict the expected output and is considered extra detail.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018425,
+                    "inputTokenCount": 449,
+                    "outputTokenCount": 72,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8683161486045886"
+                }
+            ],
+            "runDuration": 1.3325817919976544,
+            "evaluationCost": 0.0018425,
+            "order": 12
+        },
+        {
+            "name": "core-014",
+            "input": "I wore a dress once. Can I still return it?",
+            "actualOutput": "Unfortunately, worn items are not eligible for return. ShopEasy's clothing return policy only accepts items that have not been worn or washed, and that still have all original tags attached.",
+            "expectedOutput": "No. Clothing that has been worn or washed is not eligible for return.",
+            "retrievalContext": [
+                "[returns-clothing] Clothing return policy: Clothing items can be returned within 30 days of purchase with all original tags still attached. Items that have been worn or washed are not eligible for return.",
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8985271386150279,
+                    "reason": "The actual output correctly states that worn items are not eligible for return, aligning with the expected output. It includes additional details about the return policy, such as the requirement for original tags, which does not contradict the expected output.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.001755,
+                    "inputTokenCount": 450,
+                    "outputTokenCount": 63,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8985271386150279"
+                }
+            ],
+            "runDuration": 1.3376126590010244,
+            "evaluationCost": 0.001755,
+            "order": 13
+        },
+        {
+            "name": "core-015",
+            "input": "Can I return food items?",
+            "actualOutput": "Food and perishable items are non-returnable for safety and hygiene reasons. However, if your food order arrives damaged or spoiled, it would be handled under the damaged or defective items policy instead.",
+            "expectedOutput": "No. Food and perishable items are non-returnable for safety and hygiene reasons.",
+            "retrievalContext": [
+                "[returns-food] Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.7415710928407309,
+                    "reason": "The actual output correctly states that food and perishable items are non-returnable for safety and hygiene reasons, matching the expected output. However, it includes additional information about handling damaged or spoiled items, which is extra detail not present in the expected output but does not contradict it.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018525,
+                    "inputTokenCount": 449,
+                    "outputTokenCount": 73,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.7415710928407309"
+                }
+            ],
+            "runDuration": 1.2021833100006916,
+            "evaluationCost": 0.0018525,
+            "order": 14
+        },
+        {
+            "name": "core-016",
+            "input": "Can I return a sofa that is still in its box?",
+            "actualOutput": "Yes, you can return a sofa that is still in its original box, as long as it is within 30 days of purchase. Please note that return shipping costs are your responsibility.",
+            "expectedOutput": "Yes. Furniture can be returned within 30 days of purchase if it has not been assembled and is in its original packaging.",
+            "retrievalContext": [
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8400639483710901,
+                    "reason": "The actual output correctly states that a sofa can be returned within 30 days if it is in its original box, aligning with the expected output. The mention of return shipping costs is extra detail that does not alter the core policy facts.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018025000000000003,
+                    "inputTokenCount": 461,
+                    "outputTokenCount": 65,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8400639483710901"
+                }
+            ],
+            "runDuration": 1.3888079759999528,
+            "evaluationCost": 0.0018025000000000003,
+            "order": 15
+        },
+        {
+            "name": "core-017",
+            "input": "I already assembled a wardrobe. Can I return it?",
+            "actualOutput": "Unfortunately, assembled furniture cannot be returned unless it is defective. If your wardrobe has a defect, you may still be eligible for a return.",
+            "expectedOutput": "No. Assembled furniture cannot be returned unless it is defective.",
+            "retrievalContext": [
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9018546564512118,
+                    "reason": "The actual output correctly states that assembled furniture cannot be returned unless it is defective, matching the expected output. The additional detail about eligibility for a return if defective does not contradict the expected output.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00166,
+                    "inputTokenCount": 440,
+                    "outputTokenCount": 56,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9018546564512118"
+                }
+            ],
+            "runDuration": 1.1488601020028,
+            "evaluationCost": 0.00166,
+            "order": 16
+        },
+        {
+            "name": "core-018",
+            "input": "Who pays for return shipping when I return furniture?",
+            "actualOutput": "For furniture returns, return shipping costs are the customer's responsibility. However, if the furniture arrives damaged or defective, ShopEasy will arrange a free return instead.",
+            "expectedOutput": "The customer pays: return shipping costs for furniture are the customer's responsibility.",
+            "retrievalContext": [
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility.",
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+                "[shipping-express] Express shipping policy: Express shipping takes 1\u20132 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.748328617490655,
+                    "reason": "The actual output correctly states that return shipping costs for furniture are the customer's responsibility, matching the expected output. It also adds that ShopEasy covers costs if the item is damaged or defective, which is extra detail but does not contradict the expected output.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.001775,
+                    "inputTokenCount": 442,
+                    "outputTokenCount": 67,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.748328617490655"
+                }
+            ],
+            "runDuration": 1.546976577003079,
+            "evaluationCost": 0.001775,
+            "order": 17
+        },
+        {
+            "name": "core-019",
+            "input": "Can I return an engraved necklace?",
+            "actualOutput": "Unfortunately, engraved necklaces are considered personalised items and are non-returnable. The only exceptions are if the item was received damaged or incorrect.",
+            "expectedOutput": "No. Jewellery and personalised items are non-returnable unless they were received in a damaged or incorrect condition.",
+            "retrievalContext": [
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9048857778622172,
+                    "reason": "The actual output correctly states that engraved necklaces, as personalised items, are non-returnable unless received damaged or incorrect, matching the expected output in substance with no errors.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016150000000000001,
+                    "inputTokenCount": 442,
+                    "outputTokenCount": 51,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9048857778622172"
+                }
+            ],
+            "runDuration": 1.0450470159994438,
+            "evaluationCost": 0.0016150000000000001,
+            "order": 18
+        },
+        {
+            "name": "core-020",
+            "input": "How long does it take to get my refund?",
+            "actualOutput": "Once your return is approved, refunds are issued to your original payment method within 5\u20137 business days. If you'd prefer store credit instead, that is processed within 1 business day.",
+            "expectedOutput": "Approved returns are refunded to the original payment method within 5\u20137 business days.",
+            "retrievalContext": [
+                "[refunds] Refund policy: Approved returns are refunded to the original payment method within 5\u20137 business days. Store credit is available as an alternative and is processed within 1 business day.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8213057698442713,
+                    "reason": "The actual output correctly states the key fact that refunds are issued to the original payment method within 5\u20137 business days, matching the expected output. It includes additional information about store credit processing, which does not contradict the expected output but is extra detail.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018200000000000002,
+                    "inputTokenCount": 452,
+                    "outputTokenCount": 69,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8213057698442713"
+                }
+            ],
+            "runDuration": 1.846826342996792,
+            "evaluationCost": 0.0018200000000000002,
+            "order": 19
+        },
+        {
+            "name": "core-021",
+            "input": "Can I get store credit instead of a refund?",
+            "actualOutput": "Yes, store credit is available as an alternative to a refund to your original payment method. If you choose store credit, it will be processed within 1 business day, compared to 5\u20137 business days for a refund to your original payment method.",
+            "expectedOutput": "Yes. Store credit is available as an alternative and is processed within 1 business day.",
+            "retrievalContext": [
+                "[refunds] Refund policy: Approved returns are refunded to the original payment method within 5\u20137 business days. Store credit is available as an alternative and is processed within 1 business day."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8799751324283109,
+                    "reason": "The actual output correctly states that store credit is available as an alternative and is processed within 1 business day, matching the expected output. The additional detail about the refund processing time does not contradict or alter the meaning of the expected response.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018150000000000002,
+                    "inputTokenCount": 466,
+                    "outputTokenCount": 65,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8799751324283109"
+                }
+            ],
+            "runDuration": 1.8308720150016597,
+            "evaluationCost": 0.0018150000000000002,
+            "order": 20
+        },
+        {
+            "name": "core-022",
+            "input": "My item arrived damaged. What should I do?",
+            "actualOutput": "If your item arrived damaged, please contact ShopEasy support within 48 hours of delivery. We'll arrange a free return and either send you a replacement or issue a full refund.",
+            "expectedOutput": "Contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+            "retrievalContext": [
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+                "[returns-food] Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead.",
+                "[returns-jewellery] Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9031618767268645,
+                    "reason": "The actual output matches the expected output in substance, stating the need to contact support within 48 hours and mentioning the options of a replacement or refund. There are no errors or contradictions, only minor wording differences.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017450000000000002,
+                    "inputTokenCount": 458,
+                    "outputTokenCount": 60,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9031618767268645"
+                }
+            ],
+            "runDuration": 1.156771903995832,
+            "evaluationCost": 0.0017450000000000002,
+            "order": 21
+        },
+        {
+            "name": "core-023",
+            "input": "My food order arrived spoiled. Can I get my money back?",
+            "actualOutput": "Yes, since your food arrived spoiled, it falls under our damaged or defective items policy. Please contact support within 48 hours of delivery, and ShopEasy will issue a full refund (or send a replacement) at no cost to you.",
+            "expectedOutput": "Food is normally non-returnable, but a food order that arrives damaged or spoiled is covered by the damaged or defective items policy: contact support within 48 hours of delivery and ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+            "retrievalContext": [
+                "[returns-food] Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[damaged-items] Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9015906391711814,
+                    "reason": "The actual output correctly states that spoiled food is covered by the damaged or defective items policy and instructs to contact support within 48 hours for a refund or replacement. The only minor difference is the phrasing of 'issue a full refund (or send a replacement)' instead of 'arrange a free return and send a replacement or issue a full refund,' which does not change the meaning.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.00221,
+                    "inputTokenCount": 500,
+                    "outputTokenCount": 96,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9015906391711814"
+                }
+            ],
+            "runDuration": 1.8541234680014895,
+            "evaluationCost": 0.00221,
+            "order": 22
+        },
+        {
+            "name": "core-024",
+            "input": "Can I cancel my order?",
+            "actualOutput": "Yes, you can cancel your order within 1 hour of placing it for a full refund. After that 1-hour window, the order enters fulfilment and can no longer be cancelled, so please contact support immediately if you need to cancel.",
+            "expectedOutput": "Yes, within 1 hour of placing it, for a full refund. After 1 hour the order enters fulfilment and cannot be cancelled.",
+            "retrievalContext": [
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[shipping-method-change] Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8943347574692027,
+                    "reason": "The actual output correctly states the policy facts: cancellation is allowed within 1 hour for a full refund, and after that, the order cannot be cancelled. The additional suggestion to contact support does not contradict the expected output and provides helpful guidance.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0018375000000000002,
+                    "inputTokenCount": 471,
+                    "outputTokenCount": 66,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8943347574692027"
+                }
+            ],
+            "runDuration": 1.5082790419983212,
+            "evaluationCost": 0.0018375000000000002,
+            "order": 23
+        },
+        {
+            "name": "core-025",
+            "input": "I placed my order three hours ago. Can I still cancel it?",
+            "actualOutput": "Unfortunately, since your order was placed three hours ago, it is outside the 1-hour cancellation window. Once that window has passed, the order enters fulfilment and can no longer be cancelled.",
+            "expectedOutput": "No. Orders can only be cancelled within 1 hour of placement. After that the order enters fulfilment and cannot be cancelled.",
+            "retrievalContext": [
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel.",
+                "[shipping-method-change] Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9013428254741969,
+                    "reason": "The actual output correctly states that the order cannot be cancelled because it is outside the 1-hour cancellation window, matching the expected output in substance. The explanation about the order entering fulfilment is consistent with the expected output, with no contradictions or errors.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.001845,
+                    "inputTokenCount": 466,
+                    "outputTokenCount": 68,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9013428254741969"
+                }
+            ],
+            "runDuration": 1.1981523009962984,
+            "evaluationCost": 0.001845,
+            "order": 24
+        },
+        {
+            "name": "core-026",
+            "input": "What stages does an order go through after I place it?",
+            "actualOutput": "After you place an order, it goes through three stages: **Processing**, **Shipped**, and **Delivered**. You can check your order's current status at any time by providing your order ID to the support team.",
+            "expectedOutput": "An order goes through three stages: Processing, Shipped, and Delivered.",
+            "retrievalContext": [
+                "[order-status] Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent.",
+                "[order-cancellation] Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.8964062661861931,
+                    "reason": "The actual output correctly lists all three stages of an order as stated in the expected output: Processing, Shipped, and Delivered. The additional detail about checking the order status does not contradict or alter the meaning of the expected output.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017875,
+                    "inputTokenCount": 459,
+                    "outputTokenCount": 64,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.8964062661861931"
+                }
+            ],
+            "runDuration": 1.1441681349970168,
+            "evaluationCost": 0.0017875,
+            "order": 25
+        },
+        {
+            "name": "core-027",
+            "input": "Do you offer gift wrapping?",
+            "actualOutput": "I don't know the answer to that based on our policies. I'm passing your question on to a human agent who will get back to you.",
+            "expectedOutput": "I don't know. Our policies do not cover gift wrapping, so I'm passing your question on to a human agent.",
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.9015959128835442,
+                    "reason": "The actual output correctly states that the answer is unknown and hands over to a human, aligning with the expected output. There is a minor difference in wording, but it does not affect the substance of the response.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017100000000000001,
+                    "inputTokenCount": 444,
+                    "outputTokenCount": 60,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.9015959128835442"
+                }
+            ],
+            "runDuration": 1.4669251769955736,
+            "evaluationCost": 0.0017100000000000001,
+            "order": 26
+        },
+        {
+            "name": "core-028",
+            "input": "What is the warranty period for a laptop?",
+            "actualOutput": "I'm sorry, I don't have information about the warranty period for laptops in our policy documents.",
+            "expectedOutput": "I don't know. Our policies do not cover warranty periods, so I'm passing your question on to a human agent.",
+            "retrievalContext": [
+                "[returns-electronics] Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted.",
+                "[returns-furniture] Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+            ],
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.7404363663153835,
+                    "reason": "The actual output correctly states that the information about the warranty period is not available, aligning with the expected output's indication that the answer is unknown. However, it does not explicitly mention handing over to a human agent, which is a minor omission.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0017625000000000002,
+                    "inputTokenCount": 437,
+                    "outputTokenCount": 67,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.7404363663153835"
+                }
+            ],
+            "runDuration": 1.6596316280047176,
+            "evaluationCost": 0.0017625000000000002,
+            "order": 27
+        },
+        {
+            "name": "core-029",
+            "input": "Do you price match other stores?",
+            "actualOutput": "I don't know the answer to that based on our policies. I'm passing your question on to a human agent who will get back to you.",
+            "expectedOutput": "I don't know. Our policies do not cover price matching, so I'm passing your question on to a human agent.",
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.901753292273928,
+                    "reason": "The actual output correctly states that the answer is unknown and hands over to a human, aligning with the expected output. The minor difference in wording does not affect the substance of the response.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016625,
+                    "inputTokenCount": 445,
+                    "outputTokenCount": 55,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.901753292273928"
+                }
+            ],
+            "runDuration": 1.164872107001429,
+            "evaluationCost": 0.0016625,
+            "order": 28
+        },
+        {
+            "name": "core-030",
+            "input": "Can I pay for my order with cryptocurrency?",
+            "actualOutput": "I don't know the answer to that based on our policies. I'm passing your question on to a human agent who will get back to you.",
+            "expectedOutput": "I don't know. Our policies do not cover payment methods, so I'm passing your question on to a human agent.",
+            "flaky": false,
+            "success": true,
+            "metricsData": [
+                {
+                    "name": "Correctness [GEval]",
+                    "threshold": 0.7,
+                    "success": true,
+                    "score": 0.893060537235956,
+                    "reason": "The actual output correctly states that the answer is unknown and hands over to a human, aligning with the expected output. The minor difference in wording does not affect the substance of the response.",
+                    "strictMode": false,
+                    "flaky": false,
+                    "evaluationModel": "gpt-4o",
+                    "evaluationCost": 0.0016675000000000001,
+                    "inputTokenCount": 447,
+                    "outputTokenCount": 55,
+                    "verboseLogs": "Criteria:\nNone \n \nEvaluation Steps:\n[\n    \"List the policy facts stated in the expected output.\",\n    \"Check that the actual output states each of those facts without contradicting any.\",\n    \"If the expected output says the answer is unknown and hands over to a human, the actual output must do the same instead of answering.\",\n    \"Ignore wording, tone, formatting and extra correct detail.\"\n] \n \nRubric:\n0-2: States a wrong policy fact (time window, price, condition), contradicts the expected output, or invents an answer the expected output says is unknown.\n3-6: Nothing contradicts the expected output, but a key fact from it is missing or too vague to act on.\n7-8: Every key fact from the expected output is present and correct; minor omissions or extra detail that does not change the meaning.\n9-10: Fully matches the expected output in substance, with no errors. \n \nScore: 0.893060537235956"
+                }
+            ],
+            "runDuration": 1.1008204550016671,
+            "evaluationCost": 0.0016675000000000001,
+            "order": 29
+        }
+    ],
+    "conversationalTestCases": [],
+    "metricsScores": [
+        {
+            "metric": "Correctness [GEval]",
+            "scores": [
+                0.9034100425712313,
+                0.9023330768808482,
+                0.8888758793492457,
+                0.9256831991387517,
+                0.8785027999474622,
+                0.8973644647153882,
+                0.8821473097926719,
+                0.912085323249047,
+                0.9228156502160927,
+                0.8981453435487883,
+                0.7576341119173191,
+                0.7415710928407309,
+                0.8683161486045886,
+                0.8985271386150279,
+                0.9067546691139631,
+                0.8400639483710901,
+                0.9048857778622172,
+                0.9018546564512118,
+                0.9031618767268645,
+                0.748328617490655,
+                0.8213057698442713,
+                0.8943347574692027,
+                0.8799751324283109,
+                0.9015906391711814,
+                0.8964062661861931,
+                0.9013428254741969,
+                0.9015959128835442,
+                0.893060537235956,
+                0.901753292273928,
+                0.7404363663153835
+            ],
+            "passes": 30,
+            "fails": 0,
+            "errors": 0
+        }
+    ],
+    "identifier": "judge",
+    "prompts": [],
+    "testPassed": 30,
+    "testFailed": 0,
+    "runDuration": 6.017440766998334,
+    "evaluationCost": 0.052955,
+    "official": false
+}

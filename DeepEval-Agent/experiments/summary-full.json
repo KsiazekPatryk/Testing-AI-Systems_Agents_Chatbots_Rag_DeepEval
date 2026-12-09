@@ -1,0 +1,139 @@
+{
+  "generated_at": "2026-12-09T10:46:56+00:00",
+  "agent_model": "claude-sonnet-4-6",
+  "judge_model": "gpt-4o",
+  "results": [
+    {
+      "suite": "format",
+      "metric": "schema_and_sources",
+      "total": 30,
+      "passed": 30,
+      "pass_rate": 1.0,
+      "min_pass_rate": 0.95,
+      "min_score": 1.0,
+      "mean_score": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "suite": "format",
+      "metric": "needs_human_flag",
+      "total": 30,
+      "passed": 30,
+      "pass_rate": 1.0,
+      "min_pass_rate": 0.95,
+      "min_score": 1.0,
+      "mean_score": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "suite": "generation",
+      "metric": "Answer Relevancy",
+      "total": 26,
+      "passed": 25,
+      "pass_rate": 0.9615,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 0.9776,
+      "ok": true,
+      "failures": [
+        {
+          "id": "core-021",
+          "score": 0.6666666666666666,
+          "detail": "The score is 0.67 because while the response partially addresses the question about store credit, it includes irrelevant information about refunds that doesn't directly answer the query. This distracts from the main focus, preventing a higher score. However, the relevant parts of the response still provide useful information, maintaining a moderate score."
+        }
+      ]
+    },
+    {
+      "suite": "generation",
+      "metric": "Faithfulness",
+      "total": 26,
+      "passed": 25,
+      "pass_rate": 0.9615,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 0.9808,
+      "ok": true,
+      "failures": [
+        {
+          "id": "core-019",
+          "score": 0.5,
+          "detail": "The score is 0.50 because the actual output incorrectly adds 'damaged' as an exception for returning engraved necklaces, which is not mentioned in the retrieval context. The context only allows returns for incorrect conditions, not damaged ones."
+        }
+      ]
+    },
+    {
+      "suite": "judge",
+      "metric": "Correctness [GEval]",
+      "total": 30,
+      "passed": 30,
+      "pass_rate": 1.0,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 0.8738,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "suite": "retrieval",
+      "metric": "precision@1",
+      "total": 26,
+      "passed": 25,
+      "pass_rate": 0.9615,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 0.9615,
+      "ok": true,
+      "failures": [
+        {
+          "id": "core-006",
+          "score": 0.0,
+          "detail": "score 0.00; expected ['shipping-standard'], retrieved ['order-status']"
+        }
+      ]
+    },
+    {
+      "suite": "retrieval",
+      "metric": "recall@3",
+      "total": 26,
+      "passed": 26,
+      "pass_rate": 1.0,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "suite": "retrieval",
+      "metric": "Contextual Precision",
+      "total": 26,
+      "passed": 25,
+      "pass_rate": 0.9615,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 0.9744,
+      "ok": true,
+      "failures": [
+        {
+          "id": "core-006",
+          "score": 0.5,
+          "detail": "The score is 0.50 because the second node, ranked second, clearly states 'Tracking information is emailed once the order ships,' directly addressing the input question. However, the first node, ranked first, discusses 'the stages of order processing but does not mention tracking information being emailed,' making it less relevant. Additionally, the third node, ranked third, focuses on 'internation"
+        }
+      ]
+    },
+    {
+      "suite": "retrieval",
+      "metric": "Contextual Recall",
+      "total": 26,
+      "passed": 26,
+      "pass_rate": 1.0,
+      "min_pass_rate": 0.9,
+      "min_score": 0.7,
+      "mean_score": 1.0,
+      "ok": true,
+      "failures": []
+    }
+  ]
+}
