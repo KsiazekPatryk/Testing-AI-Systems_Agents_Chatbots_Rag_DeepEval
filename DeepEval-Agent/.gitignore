@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 .deepeval*
 .pytest_cache/
+experiments/

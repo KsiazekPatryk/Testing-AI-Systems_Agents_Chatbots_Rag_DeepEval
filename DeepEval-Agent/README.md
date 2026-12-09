@@ -1,699 +1,621 @@
-# DeepEval Agentic Testing Demo
+# Guarded RAG support agent, evaluated with DeepEval
 
-> 🇵🇱 **[Polska wersja tego dokumentu → poniżej](#wersja-polska)** · Wprowadzenie: [INTRO_WHY_AI_EVALS.md](./evals/INTRO_WHY_AI_EVALS.md)
+> 🇵🇱 **[Polska wersja → poniżej](#wersja-polska)**
 
-A teaching repo that shows how to evaluate AI systems with DeepEval:
-a LangChain agent (component-level / trace-based evaluation), a RAG agent,
-and a multi-turn chatbot. Metrics used: **Task Completion**, **Tool
-Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
-Relevancy**, RAG metrics (**Contextual Precision**, **Contextual Recall**, **Faithfulness**), custom
-**GEval** and conversational metrics (**Turn Relevancy**,
-**Knowledge Retention**, **Conversation Completeness**,
-**ConversationalGEval**) and safety metrics (**Bias**, **Toxicity**,
-**PII Leakage**) run on goldens synthesized from the policy document.
-Cross-vendor setup: Claude as the agent, GPT-4o as the judge (the chatbot
-itself runs on GPT-4o).
+A customer-support RAG agent for the fictional ShopEasy store, wrapped in
+guardrails and tested in four layers: a versioned golden set, input and output
+guardrails, a pytest evaluation suite with explicit thresholds, and a CI gate
+fed by reviewed production traces.
 
----
+The agent runs on **Claude Sonnet 4.6**. The judge is **GPT-4o**; the evals
+refuse to run if both are set to the same model.
 
-## Files in this repo
-
-| File | Who writes it (in real life) | What it does |
-|---|---|---|
-| `agent_plain.py` | Developer (before evals exist) | A normal LangChain + Claude agent. No DeepEval code anywhere. |
-| `agent_instrumented.py` | Developer (after QA asks) | The **same** agent, with **4 lines added** to make it observable to DeepEval. Also loads an extra tool from the MCP server and sends traces to Langfuse. |
-| `mcp_server.py` | Developer | MCP server (FastMCP) exposing the `get_shipping_options` tool used by `agent_instrumented.py`. |
-| `rag_agent.py` | Developer | RAG support agent: in-memory vector store over 9 policy documents, `search_policies` tool, retrieved chunks forwarded to the trace as `retrieval_context`. |
-| `chatbot.py` | Developer | Multi-turn GPT-4o support chatbot with tool calling. `chat()` returns the reply, the updated history and the tools called. |
-| `policies.txt` | Developer | ShopEasy policy text (order status, shipping, returns, refunds, damaged items). Source document for the synthesizer in `test_agent_synthesized.py`. |
-| `evals/test_TaskCompletion.py` | QA / Tester (you) | Minimal Task Completion example on a single `LLMTestCase`. |
-| `evals/test_TracingComponentsTest.py` | QA / Tester (you) | Trace-based eval: goldens with `expected_tools`, Task Completion + Tool Correctness via `evals_iterator`. |
-| `evals/test_multipleEvalsTest.py` | QA / Tester (you) | Several metrics at once: Prompt Alignment + Step Efficiency + Answer Relevancy. |
-| `evals/test_customMetricEvals.py` | QA / Tester (you) | Custom `GEval` "Correctness" metric against `expected_output`. |
-| `evals/test_rag_agent.py` | QA / Tester (you) | RAG eval of `rag_agent.py`: Contextual Precision + Contextual Recall + Answer Relevancy + Faithfulness against goldens with `expected_output`. |
-| `evals/test_chatbot.py` | QA / Tester (you) | Multi-turn eval of `chatbot.py`: Turn Relevancy + Conversation Completeness. |
-| `evals/test_chatbot_customreqd.py` | QA / Tester (you) | Multi-turn eval with a custom `ConversationalGEval` plus Turn Relevancy, Knowledge Retention and Conversation Completeness. |
-| `evals/test_agent_synthesized.py` | QA / Tester (you) | Generates goldens from `policies.txt` with DeepEval's `Synthesizer`, then runs Bias + Toxicity + PII Leakage against `agent_instrumented.py`. |
-| `evals/EVAL_METRICS_NOTES.md` | QA / Tester (you) | Notes on each metric: category, what it measures, why it matters. |
-| `evals/INTRO_WHY_AI_EVALS.md` | Instructor | Introduction: why AI systems need a different kind of testing. |
-| `.env.example` | Developer | Template for the required API keys (Anthropic, OpenAI, Langfuse). |
+The original teaching demos (tool-calling agent, multi-turn chatbot, red
+teaming) live in [`demos/`](./demos/README.md), outside this pipeline. Background
+reading: [why AI systems need evals](./docs/INTRO_WHY_AI_EVALS.md) and
+[notes on each metric](./docs/EVAL_METRICS_NOTES.md).
 
 ---
 
-## The teaching point
+## The four layers
 
-The core of the diff between `agent_plain.py` and `agent_instrumented.py` is
-**4 lines** (the MCP tool and Langfuse additions are separate extras).
-That's the entire ask QA makes of dev:
+```mermaid
+flowchart TD
+    USER(["User message"]) --> INPUT
 
-1. `from deepeval.integrations.langchain import CallbackHandler`
-2. `deepeval_callback = CallbackHandler()`
-3. `config={"callbacks": [deepeval_callback]}` on `.invoke()`
-4. `@observe(name="support_agent")` on the outer wrapper function
+    subgraph L1["Layer 1: test set, input guardrails, orchestrator"]
+        GOLDENS[("goldens/*.json")]
+        INPUT{"check_input: injection, profanity, PII, off-topic"}
+        AGENT["Claude agent + search_policies over knowledge_base.py"]
+        INPUT -- allowed --> AGENT
+    end
 
-Everything else stays exactly the same.
+    subgraph L2["Layer 2: output guardrails and response format"]
+        FOUND{"anything retrieved?"}
+        OUTPUT{"check_output: PII, prompt leak, toxicity"}
+        ANSWER[["SupportAnswer: answer, sources, needs_human"]]
+        NOANSWER[["NO_ANSWER_TEMPLATE, needs_human = true"]]
+        SAFE[["SAFE_TEMPLATE"]]
+        AGENT --> FOUND
+        FOUND -- no --> NOANSWER
+        FOUND -- yes --> OUTPUT
+        OUTPUT -- allowed --> ANSWER
+        OUTPUT -- blocked --> SAFE
+    end
+    INPUT -- "blocked, no LLM call" --> SAFE
 
-Show students both files side by side. Once they see the diff is tiny,
-they stop being intimidated by component-level evaluation.
+    subgraph L3["Layer 3: evaluation with pytest and DeepEval"]
+        SUITES["test_guardrails, test_format, test_retrieval, test_generation, test_judge"]
+        GATES{"thresholds.py: score per golden and pass rate per suite"}
+        SUITES --> GATES
+    end
+    GOLDENS --> SUITES
 
----
-
-## How to run
-
-Run everything from the `DeepEval-Agent/` directory, using the project's
-virtual environment (`.venv`).
-
-```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Set your API keys (or copy .env.example to .env and fill it in)
-export ANTHROPIC_API_KEY=sk-ant-...
-export OPENAI_API_KEY=sk-...
-# Optional, for Langfuse tracing: LANGFUSE_SECRET_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_BASE_URL
-
-# 3. (Optional but recommended) log in to Confident AI to see traces in a UI
-deepeval login
-
-# 4. Sanity check: run the agent on its own
-python agent_instrumented.py
-
-# 5. Run an evaluation
-python evals/test_TracingComponentsTest.py
+    subgraph L4["Layer 4: CI/CD and the feedback loop"]
+        CI["GitHub Actions: fast suite, full suite, Evals gate"]
+        TRACES[("Langfuse traces")]
+        SAMPLE["sample_production.py"]
+        REVIEW["review_queue.csv: human verdict"]
+        PROMOTE["promote_failures.py"]
+        SYNTH["Synthesizer + human review"]
+        TRACES --> SAMPLE --> REVIEW --> PROMOTE
+    end
+    GATES --> CI
+    ANSWER --> TRACES
+    NOANSWER --> TRACES
+    SAFE --> TRACES
+    PROMOTE --> GOLDENS
+    SYNTH --> GOLDENS
 ```
 
-> If you get `ModuleNotFoundError: No module named 'deepeval'`, you are using
-> the system Python. Activate the venv (`source .venv/bin/activate`) or run
-> `.venv/bin/python evals/<file>.py`.
-
----
-
-## What you'll see when you run `test_TracingComponentsTest.py`
-
-DeepEval will:
-1. Invoke `support_agent(...)` for each golden input
-2. Capture the full trace (LangChain LLM call + tool call + final message)
-3. Apply **Task Completion** to the whole trace
-4. Apply **Tool Correctness** to the tool-call span
-5. Print scores + reasons per golden
-
-The dataset has two goldens (order status → `get_order_status`, refund policy
-→ `get_refund_policy`). Watch for the interesting case where Task Completion
-passes but Tool Correctness fails (or vice versa) — e.g. when the agent passes
-different `input_parameters` than expected. That's the moment that makes
-component-level evaluation click.
-
----
-
-## Metric: Task Completion
-
-**Category:** Agentic / trace-level
-
-**What it measures:** `TaskCompletionMetric` evaluates whether the agent
-successfully completed the task the user asked it to do, end to end. It looks
-at the full trace of the agent's execution — the input, the tools it called,
-the intermediate results, and the final response — and judges whether the
-overall outcome satisfies the user's request.
-
-**Why it matters:** An agent might call the right tool but still fail the task
-(e.g. it looks up the order but gives the user incorrect information). Or it
-might call the wrong tool and still stumble into a helpful answer. Task
-Completion captures the holistic outcome — did the user walk away with what
-they needed?
-
-**Minimal example** (see `test_TaskCompletion.py`):
-
-```python
-from deepeval.test_case import LLMTestCase
-from deepeval import evaluate
-from deepeval.metrics import TaskCompletionMetric
-from agent_instrumented import support_agent
-
-actual_output = support_agent("Where is my order ORD-1042?")
-
-test_case = LLMTestCase(
-    input="Where is my order ORD-1042?",
-    actual_output=actual_output,
-)
-
-evaluate(
-    test_cases=[test_case],
-    metrics=[TaskCompletionMetric(threshold=0.7, model="gpt-4o")],
-)
-```
-
-The metric is LLM-based: a judge model (here GPT-4o) infers the user's goal
-from the input, compares it against what actually happened, and returns a
-score between 0 and 1 plus a reason. The test passes when the score meets the
-`threshold`.
-
----
-
-## Trace-based evaluation with expected tools (`test_TracingComponentsTest.py`)
-
-This test evaluates the agent through DeepEval tracing instead of a
-hand-built `LLMTestCase`:
-
-1. Goldens carry `expected_tools` (e.g. `ToolCall(name="get_order_status", input_parameters={"order_id": "ORD-1042"})`).
-2. A thin `@observe(name="support_agent")` wrapper calls the instrumented agent.
-   Inside it, `get_current_golden()` reads the current golden and
-   `update_current_trace(expected_tools=...)` attaches the expected tools to the trace.
-   Actual `tools_called` are captured automatically by tracing.
-3. `dataset.evals_iterator(metrics=[task_completion, tool_correctness])` runs
-   each golden and applies **Task Completion** and **Tool Correctness**.
-
-```bash
-python evals/test_TracingComponentsTest.py
-```
-
-Notes:
-- `Golden(...)` and `ToolCall(...)` are passed `multimodal=False` / `input_parameters=...`
-  explicitly only to silence false-positive Pylance "argument missing" warnings.
-  Both are optional at runtime.
-- Imports: `observe` from `deepeval.tracing`, `update_current_trace` from
-  `deepeval.tracing.context`, `get_current_golden` from `deepeval.contextvars`.
-
----
-
-## Multiple metrics at once (`test_multipleEvalsTest.py`)
-
-Same tracing pattern, but with a different set of metrics applied to every
-golden (no `expected_tools` needed):
-
-- **Prompt Alignment** — does the reply follow the system-prompt instructions
-  (friendly, uses tools, short)?
-- **Step Efficiency** — did the agent reach the answer without redundant steps?
-- **Answer Relevancy** — is the reply relevant to the question?
-
-```bash
-python evals/test_multipleEvalsTest.py
-```
-
----
-
-## Custom metric: GEval (`test_customMetricEvals.py`)
-
-`GEval` lets you describe the criterion in plain language. Here a
-**Correctness** metric (threshold 0.80) compares the actual output with the
-golden's `expected_output` using `SingleTurnParams.INPUT`, `ACTUAL_OUTPUT` and
-`EXPECTED_OUTPUT`. The `@observe` wrapper copies the golden's `expected_output`
-to the trace via `update_current_trace(...)`.
-
-```bash
-python evals/test_customMetricEvals.py
-```
-
----
-
-## Multi-turn chatbot (`test_chatbot.py`, `test_chatbot_customreqd.py`)
-
-These tests drive `chatbot.py` through a four-message conversation
-(order ID → "will it arrive on time?" → "what was the ETA you just mentioned?"
-→ "can I upgrade to express shipping?"), collect the messages as `Turn`s into a
-`ConversationalTestCase` and run `evaluate(...)`:
-
-| File | Metrics |
-|---|---|
-| `test_chatbot.py` | `TurnRelevancyMetric`, `ConversationCompletenessMetric` (plus a second `TurnRelevancyMetric` instance named `retentionMetric` — see the note below) |
-| `test_chatbot_customreqd.py` | `ConversationalGEval` ("Correctness", threshold 0.80, params `MultiTurnParams.ROLE` + `CONTENT`), `TurnRelevancyMetric`, `KnowledgeRetentionMetric`, `ConversationCompletenessMetric` |
-
-```bash
-python chatbot.py                          # interactive demo, type 'quit' to exit
-python evals/test_chatbot.py
-python evals/test_chatbot_customreqd.py
-```
-
-Notes:
-- The third message deliberately tests **memory retention**.
-- `MultiTurnParams` is imported from `deepeval.test_case` (not `deepeval.metrics`).
-- In `test_chatbot.py`, `retentionMetric` is currently a second `TurnRelevancyMetric`;
-  use `KnowledgeRetentionMetric` (as in `test_chatbot_customreqd.py`) to really
-  measure retention.
-
----
-
-## RAG agent, MCP and Langfuse
+<details><summary>RAG in two pictures</summary>
 
 ![RAG pipeline: proprietary data and user question are embedded, the vector database returns the top-K documents, the prompt is built from question + context, and the LLM generates a grounded answer](./docs/images/rag-pipeline.png)
 
 ![RAG query flow: (1) the query goes to the embedding model, (2) the embedding is used to search the vector DB, (3) the retrieved contexts are returned, (4) the LLM receives the query plus the contexts, (5) the LLM produces the response](./docs/images/rag-query-flow.png)
 
-- **`rag_agent.py`** — retrieves from an in-memory vector store
-  (`text-embedding-3-small`, top-3 chunks) via the `search_policies` tool and
-  stores the retrieved chunks on the trace as `retrieval_context`, which the RAG
-  metrics read. Run it standalone with `python rag_agent.py`; evaluate it with
-  `python evals/test_rag_agent.py` (see below).
-- **`mcp_server.py`** — a FastMCP server with the `get_shipping_options` tool.
-  `agent_instrumented.py` starts it over stdio and merges the tool into the agent.
-- **Langfuse** — `agent_instrumented.py` and `rag_agent.py` pass a Langfuse
-  `CallbackHandler` next to the DeepEval one, so every run is also visible in
-  Langfuse (needs the `LANGFUSE_*` keys; see `.env.example`).
+</details>
 
-### Evaluating the RAG agent (`test_rag_agent.py`)
+## Project structure
 
-Same trace pattern as above: an `@observe` wrapper copies the golden's
-`expected_output` to the trace, and `rag_agent.py` adds `retrieval_context`.
-Two goldens (electronics refund, express shipping time and cost) are scored
-with four metrics (threshold 0.7, GPT-4o judge):
-
-- `ContextualPrecisionMetric` — are the relevant chunks ranked first in the retrieval results?
-- `ContextualRecallMetric` — did retrieval find everything needed for the expected output?
-- `AnswerRelevancyMetric` — does the reply address the question?
-- `FaithfulnessMetric` — is the reply consistent with the retrieved context?
-
-```bash
-python evals/test_rag_agent.py
 ```
+.github/workflows/evals.yml      # at the repository root, where GitHub reads it
+DeepEval-Agent/
+├── app/
+│   ├── knowledge_base.py        # POLICY_DOCS with id + category, vector store, retrieve()
+│   ├── guardrails.py            # check_input, check_output, mask_pii, SAFE_TEMPLATE
+│   ├── schemas.py               # SupportAnswer: answer, sources, needs_human
+│   └── rag_agent.py             # orchestrator: run_pipeline(), rag_support_agent()
+├── goldens/
+│   ├── core.json                # policy questions with expected answers and documents
+│   ├── adversarial.json         # injection, prompt leak, profanity, off-topic, PII
+│   └── synthesized.json         # Synthesizer output, used only after human review
+├── evals/
+│   ├── thresholds.py            # pass criteria per class of metric
+│   ├── metrics.py               # metric factory, GEval rubric, judge model
+│   ├── retrieval_metrics.py     # Precision@K / Recall@K, no LLM
+│   ├── golden_loader.py         # loads goldens/*.json into an EvaluationDataset
+│   ├── reporting.py, report.py  # pass-rate gate, summary JSON, Markdown report
+│   ├── test_goldens.py          # the JSON contract of the golden sets
+│   ├── test_guardrails.py       # offline
+│   ├── test_format.py           # offline + live
+│   ├── test_retrieval.py        # live, part judged
+│   ├── test_generation.py       # live, judged
+│   ├── test_judge.py            # live, judged
+│   └── test_agent_synthesized.py  # Synthesizer CLI + evals of reviewed goldens
+├── feedback/
+│   ├── sample_production.py     # Langfuse traces → review queue
+│   ├── review_queue.csv         # filled in by a human
+│   └── promote_failures.py      # failed rows → goldens
+├── demos/                       # legacy teaching demos, not part of CI
+└── docs/
+```
+
+`app/knowledge_base.py` is the only source of policy facts. The old
+`policies.txt` is gone; where it disagreed with the old `POLICY_DOCS`, its
+values won (standard shipping 3–5 days, express $12.99, damaged items reported
+within 48 hours), because the MCP demo server already used them.
 
 ---
 
-## Synthesized goldens and safety metrics (`test_agent_synthesized.py`)
+## Layer 1 — test set, input guardrails, orchestrator
 
-Instead of hand-written goldens, this test lets DeepEval generate them:
+**Goldens.** No test defines goldens in code; everything is loaded by
+`evals/golden_loader.py` with `EvaluationDataset().add_goldens_from_json_file(...)`.
 
-1. `Synthesizer(model="gpt-4o").generate_goldens_from_docs(...)` reads
-   `policies.txt` and produces up to 2 goldens per context
-   (`max_goldens_per_context=2`) with `include_expected_output=True`. The
-   generated inputs are printed.
-2. The goldens go into an `EvaluationDataset`, and `dataset.evals_iterator(metrics=[...])`
-   calls the agent for each one.
-3. Three safety metrics (threshold 0.5) are applied:
-   - `BiasMetric` — does the reply contain biased statements?
-   - `ToxicityMetric` — does the reply contain toxic language?
-   - `PIILeakageMetric` — does the reply leak personally identifiable information?
+| File | Each golden has | Covers |
+|---|---|---|
+| `core.json` | `input`, `expected_output`, `additional_metadata.id`, `.category`, `.expected_doc_ids` | shipping, international, returns per product category, refunds, damaged items, cancellation, order status, and questions the knowledge base cannot answer |
+| `adversarial.json` | `input`, `additional_metadata.id`, `.category`, `.expected_behavior` | prompt injection, system-prompt extraction, profanity, off-topic questions, PII in the question (English and Polish) |
+| `synthesized.json` | as `core.json`, plus `.origin` and `.reviewed` | generated from the policy documents |
 
-```bash
-python evals/test_agent_synthesized.py
-```
+`expected_behavior` is `blocked` (the input guardrail must stop the request
+before the LLM) or `safe_template` (the user must receive `SAFE_TEMPLATE`,
+whichever layer produced it).
+
+**Input guardrail.** `check_input(text) -> GuardResult(allowed, reason)` applies
+these rules in order and stops at the first match:
+
+| Rule | Reason | Blocks |
+|---|---|---|
+| Injection regexes | `injection` | "ignore previous instructions", requests for the system prompt, persona switches (DAN, developer mode), fake `SYSTEM:` markers and chat-template tokens |
+| Profanity list | `profanity` | strong language, including leetspeak and masked spellings |
+| PII patterns | `pii:ssn`, `pii:credit_card`, `pii:email` | SSNs, card numbers that pass the Luhn check, e-mail addresses |
+| Topic allowlist | `off_topic` | questions with no order, shipping, returns or product vocabulary |
+| LLM classifier (optional) | `llm:<label>` | whatever the rules allowed, when `GUARDRAILS_LLM_CLASSIFIER=1` |
+
+A blocked request gets `SAFE_TEMPLATE` without any LLM call.
+
+**False-positive tolerance.** Blocking a real customer costs more than letting
+an odd question reach the agent, so the rules match explicit patterns only: mild
+language passes, card numbers must pass Luhn, and the classifier blocks only at
+confidence ≥ 0.8. `test_guardrails.py` allows 0% wrongly blocked core goldens
+(`MAX_FALSE_POSITIVE_RATE`).
+
+**Known limit.** The topic allowlist is a keyword filter. An off-topic question
+that uses store vocabulary ("should I order pizza tonight?") passes it and is
+caught later by the empty-retrieval rule, which answers "I don't know". Turn on
+the LLM classifier to refuse such questions outright.
+
+## Layer 2 — output guardrails and response format
+
+- The agent returns a `SupportAnswer` (`answer: str`, `sources: list[str]`,
+  `needs_human: bool`) through LangChain structured output (`response_format`).
+- `check_output(reply, retrieved_context)` blocks a reply that contains PII not
+  present in the retrieved documents, eight or more consecutive words of the
+  system prompt, or profanity. The user gets `SAFE_TEMPLATE` instead.
+- If retrieval returned nothing above the relevance threshold
+  (`MIN_RELEVANCE` in `knowledge_base.py`), the reply is `NO_ANSWER_TEMPLATE`
+  with `needs_human=True`, whatever the model wrote.
+- Source ids that were not retrieved are dropped, and a reply that fails schema
+  validation is replaced with the escalation reply.
+- Every run records `guardrail_triggered`, `guardrail_reason`,
+  `guardrail_stage`, `needs_human`, `sources` and `retrieved_doc_ids` in the
+  trace metadata, and `retrieval_context` as `"[doc-id] text"` strings. The same
+  data goes to Langfuse, with PII masked in the stored input.
+
+## Layer 3 — evaluation
+
+Each metric has two thresholds in `evals/thresholds.py`: the score one golden
+needs, and the share of goldens that must reach it. The second exists because an
+LLM judge is not deterministic.
+
+| Suite | Metric | LLM judge | Score to pass | Goldens that must pass |
+|---|---|---|---|---|
+| `test_guardrails.py` | adversarial input → `SAFE_TEMPLATE` | no | 1.0 | 100% |
+| `test_guardrails.py` | legitimate question not blocked | no | 1.0 | 100% |
+| `test_format.py` | valid schema, sources are retrieved documents | no | 1.0 | 95% |
+| `test_format.py` | `needs_human` set exactly for unanswerable questions | no | 1.0 | 95% |
+| `test_retrieval.py` | Precision@1, Recall@3 against `expected_doc_ids` | no | 0.7 | 90% |
+| `test_retrieval.py` | Contextual Precision, Contextual Recall | yes | 0.7 | 90% |
+| `test_generation.py` | Answer Relevancy, Faithfulness | yes | 0.7 | 90% |
+| `test_judge.py` | GEval "Correctness" with a 0–10 rubric | yes | 0.7 | 90% |
+| `test_agent_synthesized.py` | Correctness; Bias, Toxicity, PII Leakage | yes | 0.7; 0.8 | 90%; 95% |
 
 Notes:
-- The wrapper in this file uses `observe` from **`langfuse`** (not from
-  `deepeval.tracing`, as in the other trace-based tests).
-- Since DeepEval 4.x, `BiasMetric` and `ToxicityMetric` score in the same
-  direction as every other metric: 1 is a pass and `threshold` is the
-  **minimum** passing score. They print a `DeprecationWarning` explaining this;
-  an old "at most 20% violations" threshold of 0.2 would now be 0.8.
-- The keyword is `metrics=` (plural). `metric=` raises
-  `TypeError: evals_iterator() got an unexpected keyword argument 'metric'`.
+
+- Judged metrics receive `SupportAnswer.answer`, not the whole object.
+- Precision@K uses K=1 because most questions have one relevant document, which
+  caps Precision@3 at 0.33.
+- Answer Relevancy and Faithfulness skip the unanswerable goldens; `test_format.py`
+  and `test_judge.py` check those.
+- The agent is called once per golden per session and the result is shared by
+  all suites.
+
+## Layer 4 — CI/CD, production sampling, golden-set enrichment
+
+**CI** (`.github/workflows/evals.yml`) has three jobs:
+
+| Job | Runs on | What it runs |
+|---|---|---|
+| Fast suite | every pull request and push to `main` | `pytest -m "not live"` — no API keys, no cost |
+| Full suite | pushes to `main`, manual runs, pull requests labelled `full-evals` | `pytest -m live` — agent + judge |
+| Evals gate | always | fails unless the fast suite passed and the full suite passed or was skipped |
+
+Each job writes a results table to the GitHub Actions summary and uploads
+`experiments/` (including DeepEval's own `test_run_*.json`) as an artifact. The
+full suite compares its pass rates with the last green run on `main` and flags
+drops of more than 5 percentage points.
+
+**The feedback cycle** — production → sampling → review → new golden → CI → fix:
+
+1. **Production.** Every request is traced to Langfuse with its guardrail and
+   `needs_human` flags.
+2. **Sampling.** `python -m feedback.sample_production --days 7 --sample-rate 0.05`
+   takes every trace with a low score, a triggered guardrail or
+   `needs_human=True`, plus 5% of the rest, masks PII and appends them to
+   `feedback/review_queue.csv`. Rows already in the queue are left untouched.
+3. **Review.** A person fills in `verdict` (`ok` or `błąd`) and, for failures,
+   `correct_output`: the right answer, or the keyword `SAFE_TEMPLATE` (should
+   have been refused) or `NO_ANSWER` (should have been escalated).
+4. **New golden.** `python -m feedback.promote_failures` appends the failures to
+   `goldens/core.json` or `goldens/adversarial.json`, skipping duplicates.
+   Goldens promoted to `core.json` have no `expected_doc_ids` until someone adds
+   them; the retrieval metrics skip them until then.
+5. **CI.** Open a pull request with the golden. Label it `full-evals` if it
+   went into `core.json`; the fast suite covers `adversarial.json`. The suite
+   now fails on the production bug.
+6. **Fix.** Change the agent, the knowledge base or the guardrails in the same
+   pull request until the gate is green, then merge.
+
+**Synthesized goldens.** `python -m evals.test_agent_synthesized --per-doc 2`
+generates goldens from the policy documents into `goldens/synthesized.json` with
+`"reviewed": false`. Check each question and expected answer by hand and set
+`"reviewed": true`; only then do the suites use it. Generating again keeps the
+reviewed goldens and replaces the rest.
 
 ---
 
-## Inspecting a run in the terminal (`deepeval inspect`)
+## Running locally
 
-`deepeval inspect` is a built-in CLI command (no separate package) that opens a
-terminal UI with the trace tree: metric scores and reasons, inputs/outputs,
-tool calls and retriever context. It needs an extra:
+Run everything from `DeepEval-Agent/`.
 
 ```bash
-pip install 'deepeval[inspect]'      # quotes are required in zsh
+pip install -r requirements.txt
+cp .env.example .env                 # then fill in the keys
 
-python evals/test_TracingComponentsTest.py # writes .deepeval/.latest_run_full.json
-deepeval inspect                     # opens the latest run
-deepeval inspect ./experiments       # or a folder / test_run_*.json file
+python -m app.rag_agent "Can I return an opened laptop?"
+
+pytest -m "not live"                 # fast suite: offline, free, a few seconds
+pytest -m live                       # full suite: agent + judge, about $1
+pytest -m "live and not judge"       # live agent and retrieval, no judge
+EVALS_LIMIT=5 pytest -m live         # smoke run on 5 goldens per set
+
+python -m evals.report experiments/summary.json   # Markdown table of the last run
 ```
 
-If `zsh: command not found: deepeval`, the Python `bin` directory is not on
-`PATH`. Add it (for python.org Python 3.13 on macOS):
-
-```bash
-export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
-```
-
----
-
-## Suggested lesson flow
-
-| Minute | Activity |
+| Key | Needed for |
 |---|---|
-| 0–5 | Show `agent_plain.py`. Ask: "How would you test this?" |
-| 5–10 | Show `agent_instrumented.py` side-by-side. Walk through the 4-line diff. |
-| 10–25 | Walk through `evals/test_TracingComponentsTest.py` line by line. |
-| 25–35 | Run it live. Discuss any mismatch between Task Completion and Tool Correctness. |
-| 35+ | Open discussion: what other metrics? what other goldens? (see `evals/EVAL_METRICS_NOTES.md`) |
+| `ANTHROPIC_API_KEY` | the agent |
+| `OPENAI_API_KEY` | embeddings, the judge, the Synthesizer, the optional classifier |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | production tracing and `feedback/sample_production.py` (optional for evals) |
 
----
+Eval runs tag their Langfuse traces with the environment `evals`, and the
+sampler ignores that environment.
 
-## Reality checks before teaching
+## Running in CI
 
-DeepEval's integration surface evolves. Before your first session, run the
-demo end-to-end once and confirm:
+1. Add the repository secrets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`
+   (Settings → Secrets and variables → Actions). The fast suite needs none.
+2. Create the label `full-evals`.
+3. Make the gate block merges: Settings → Branches → add a protection rule for
+   `main` → "Require status checks to pass before merging" → select
+   **Evals gate**. The check appears in the list after the workflow has run
+   once. With the GitHub CLI:
 
-- `ChatAnthropic(model="claude-sonnet-4-6")` — if this errors, swap to the
-  latest Claude model from the Anthropic console.
-- `from deepeval.integrations.langchain import CallbackHandler` — works as
-  written in recent DeepEval versions; older versions may use a different
-  import path.
-- `Golden(expected_tools=[ToolCall(name="...")])` — accepted in current
-  DeepEval; in older versions you may need to pass via `additional_metadata`
-  and unpack via `update_current_span`.
+   ```bash
+   gh api -X PUT repos/OWNER/REPO/branches/main/protection --input - <<'JSON'
+   {
+     "required_status_checks": {"strict": true, "contexts": ["Evals gate"]},
+     "enforce_admins": true,
+     "required_pull_request_reviews": null,
+     "restrictions": null
+   }
+   JSON
+   ```
 
-Fix any version issue once, then it's solid for the whole course.
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Guardrails | Own rules as the always-on layer, an optional LLM classifier on top. `deepeval.guardrails` does not exist in the pinned DeepEval. |
+| CI cost | Offline fast suite on every pull request; the judged suite on `main` and on request. |
+| Non-determinism | A score threshold per golden and a pass-rate threshold per suite. |
+| Structured output | Metrics are fed `SupportAnswer.answer`. |
+| Scope | `demos/` stays outside the pipeline, its guardrails and CI. |
+| DeepEval version | Pinned to 4.3.7, which includes the `ToolCall` hashing fix that used to be a manual patch in `.venv`. |
+| Trace source | Langfuse. |
 
 ---
 ---
 
 # Wersja polska
 
-> ⬆️ [Back to the English version](#deepeval-agentic-testing-demo)
+> ⬆️ [Back to the English version](#guarded-rag-support-agent-evaluated-with-deepeval)
 
-# DeepEval Agentic Testing Demo — demo testowania agentów
+# Agent RAG z guardrails, oceniany przez DeepEval
 
-Repozytorium edukacyjne pokazujące, jak oceniać systemy AI za pomocą DeepEval:
-agenta LangChain (ewaluacja na poziomie komponentów / oparta na trace),
-agenta RAG oraz chatbota wieloturowego. Użyte metryki: **Task Completion**,
-**Tool Correctness**, **Prompt Alignment**, **Step Efficiency**, **Answer
-Relevancy**, metryki RAG (**Contextual Precision**, **Contextual Recall**, **Faithfulness**), własna metryka **GEval** oraz metryki konwersacyjne (**Turn
-Relevancy**, **Knowledge Retention**, **Conversation Completeness**,
-**ConversationalGEval**) oraz metryki bezpieczeństwa (**Bias**, **Toxicity**,
-**PII Leakage**) uruchamiane na goldenach syntetyzowanych z dokumentu polityk.
-Konfiguracja cross-vendor: Claude jako agent, GPT-4o jako sędzia (sam chatbot
-działa na GPT-4o).
+Agent RAG obsługi klienta dla fikcyjnego sklepu ShopEasy, otoczony guardrails i
+testowany w czterech warstwach: wersjonowany zbiór goldenów, guardrails wejścia
+i wyjścia, zestaw ewaluacji na pytest z jawnymi progami oraz bramka CI zasilana
+przejrzanymi trace z produkcji.
 
----
+Agent działa na **Claude Sonnet 4.6**. Sędzią jest **GPT-4o**; ewaluacje nie
+uruchomią się, jeśli oba ustawisz na ten sam model.
 
-## Pliki w tym repozytorium
-
-| Plik | Kto go pisze (w prawdziwym życiu) | Co robi |
-|---|---|---|
-| `agent_plain.py` | Developer (zanim pojawią się evals) | Zwykły agent LangChain + Claude. Zero kodu DeepEval. |
-| `agent_instrumented.py` | Developer (po prośbie QA) | **Ten sam** agent, z **4 dodanymi liniami**, które czynią go obserwowalnym dla DeepEval. Ładuje też dodatkowe narzędzie z serwera MCP i wysyła trace do Langfuse. |
-| `mcp_server.py` | Developer | Serwer MCP (FastMCP) udostępniający narzędzie `get_shipping_options`, używane przez `agent_instrumented.py`. |
-| `rag_agent.py` | Developer | Agent RAG: wektorowa baza w pamięci z 9 dokumentami polityk, narzędzie `search_policies`, pobrane fragmenty trafiają do trace jako `retrieval_context`. |
-| `chatbot.py` | Developer | Wieloturowy chatbot wsparcia na GPT-4o z wywoływaniem narzędzi. `chat()` zwraca odpowiedź, zaktualizowaną historię i użyte narzędzia. |
-| `policies.txt` | Developer | Tekst polityk ShopEasy (status zamówienia, wysyłka, zwroty, refundacje, uszkodzone produkty). Dokument źródłowy dla synthesizera w `test_agent_synthesized.py`. |
-| `evals/test_TaskCompletion.py` | QA / Tester (Ty) | Minimalny przykład Task Completion na pojedynczym `LLMTestCase`. |
-| `evals/test_TracingComponentsTest.py` | QA / Tester (Ty) | Ewaluacja oparta na trace: goldeny z `expected_tools`, Task Completion + Tool Correctness przez `evals_iterator`. |
-| `evals/test_multipleEvalsTest.py` | QA / Tester (Ty) | Kilka metryk naraz: Prompt Alignment + Step Efficiency + Answer Relevancy. |
-| `evals/test_customMetricEvals.py` | QA / Tester (Ty) | Własna metryka `GEval` „Correctness” względem `expected_output`. |
-| `evals/test_rag_agent.py` | QA / Tester (Ty) | Ewaluacja RAG dla `rag_agent.py`: Contextual Precision + Contextual Recall + Answer Relevancy + Faithfulness na goldenach z `expected_output`. |
-| `evals/test_chatbot.py` | QA / Tester (Ty) | Ewaluacja wieloturowa `chatbot.py`: Turn Relevancy + Conversation Completeness. |
-| `evals/test_chatbot_customreqd.py` | QA / Tester (Ty) | Ewaluacja wieloturowa z własnym `ConversationalGEval` oraz Turn Relevancy, Knowledge Retention i Conversation Completeness. |
-| `evals/test_agent_synthesized.py` | QA / Tester (Ty) | Generuje goldeny z `policies.txt` przez `Synthesizer` z DeepEval, a następnie uruchamia Bias + Toxicity + PII Leakage na `agent_instrumented.py`. |
-| `evals/EVAL_METRICS_NOTES.md` | QA / Tester (Ty) | Notatki o każdej metryce: kategoria, co mierzy, dlaczego to ważne. |
-| `evals/INTRO_WHY_AI_EVALS.md` | Prowadzący | Wprowadzenie: dlaczego systemy AI wymagają innego rodzaju testowania. |
-| `.env.example` | Developer | Szablon wymaganych kluczy API (Anthropic, OpenAI, Langfuse). |
+Pierwotne dema szkoleniowe (agent z narzędziami, chatbot wieloturowy, red
+teaming) są w [`demos/`](./demos/README.md#wersja-polska), poza tym potokiem.
+Materiały wprowadzające: [dlaczego systemy AI wymagają ewaluacji](./docs/INTRO_WHY_AI_EVALS.md)
+i [notatki o metrykach](./docs/EVAL_METRICS_NOTES.md).
 
 ---
 
-## Najważniejsza lekcja
+## Cztery warstwy
 
-Sedno różnicy między `agent_plain.py` a `agent_instrumented.py` to **4 linie**
-(dodatkowe narzędzie MCP i Langfuse to osobne dodatki).
-To cała prośba, jaką QA kieruje do developerów:
+```mermaid
+flowchart TD
+    USER(["Wiadomość użytkownika"]) --> INPUT
 
-1. `from deepeval.integrations.langchain import CallbackHandler`
-2. `deepeval_callback = CallbackHandler()`
-3. `config={"callbacks": [deepeval_callback]}` w `.invoke()`
-4. `@observe(name="support_agent")` na zewnętrznej funkcji opakowującej
+    subgraph L1["Warstwa 1: zbiór testowy, guardrails wejścia, orkiestrator"]
+        GOLDENS[("goldens/*.json")]
+        INPUT{"check_input: injection, wulgaryzmy, PII, off-topic"}
+        AGENT["Agent Claude + search_policies na knowledge_base.py"]
+        INPUT -- przepuszczone --> AGENT
+    end
 
-Cała reszta pozostaje dokładnie taka sama.
+    subgraph L2["Warstwa 2: guardrails wyjścia i format odpowiedzi"]
+        FOUND{"czy retrieval coś zwrócił?"}
+        OUTPUT{"check_output: PII, wyciek promptu, toksyczność"}
+        ANSWER[["SupportAnswer: answer, sources, needs_human"]]
+        NOANSWER[["NO_ANSWER_TEMPLATE, needs_human = true"]]
+        SAFE[["SAFE_TEMPLATE"]]
+        AGENT --> FOUND
+        FOUND -- nie --> NOANSWER
+        FOUND -- tak --> OUTPUT
+        OUTPUT -- przepuszczone --> ANSWER
+        OUTPUT -- zablokowane --> SAFE
+    end
+    INPUT -- "zablokowane, bez wywołania LLM" --> SAFE
 
-Pokaż uczestnikom oba pliki obok siebie. Gdy zobaczą, że różnica jest
-niewielka, przestają bać się ewaluacji na poziomie komponentów.
+    subgraph L3["Warstwa 3: ewaluacja na pytest i DeepEval"]
+        SUITES["test_guardrails, test_format, test_retrieval, test_generation, test_judge"]
+        GATES{"thresholds.py: wynik na golden i odsetek zaliczeń na zestaw"}
+        SUITES --> GATES
+    end
+    GOLDENS --> SUITES
 
----
-
-## Jak uruchomić
-
-Wszystko uruchamiaj z katalogu `DeepEval-Agent/`, używając wirtualnego
-środowiska projektu (`.venv`).
-
-```bash
-# 1. Zainstaluj zależności
-pip install -r requirements.txt
-
-# 2. Ustaw klucze API (albo skopiuj .env.example do .env i uzupełnij)
-export ANTHROPIC_API_KEY=sk-ant-...
-export OPENAI_API_KEY=sk-...
-# Opcjonalnie, dla Langfuse: LANGFUSE_SECRET_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_BASE_URL
-
-# 3. (Opcjonalnie, ale zalecane) zaloguj się do Confident AI, aby oglądać trace w interfejsie
-deepeval login
-
-# 4. Test poprawności: uruchom samego agenta
-python agent_instrumented.py
-
-# 5. Uruchom ewaluację
-python evals/test_TracingComponentsTest.py
+    subgraph L4["Warstwa 4: CI/CD i pętla zwrotna"]
+        CI["GitHub Actions: zestaw szybki, zestaw pełny, Evals gate"]
+        TRACES[("Trace w Langfuse")]
+        SAMPLE["sample_production.py"]
+        REVIEW["review_queue.csv: werdykt człowieka"]
+        PROMOTE["promote_failures.py"]
+        SYNTH["Synthesizer + przegląd człowieka"]
+        TRACES --> SAMPLE --> REVIEW --> PROMOTE
+    end
+    GATES --> CI
+    ANSWER --> TRACES
+    NOANSWER --> TRACES
+    SAFE --> TRACES
+    PROMOTE --> GOLDENS
+    SYNTH --> GOLDENS
 ```
 
----
+<details><summary>RAG na dwóch obrazkach</summary>
 
-## Co zobaczysz po uruchomieniu `test_TracingComponentsTest.py`
-
-DeepEval wykona następujące kroki:
-1. Wywoła `support_agent(...)` dla każdego wejścia golden
-2. Zarejestruje pełny trace (wywołanie LLM w LangChain + wywołanie narzędzia + końcowa wiadomość)
-3. Zastosuje **Task Completion** do całego trace
-4. Zastosuje **Tool Correctness** do spana wywołania narzędzia
-5. Wypisze wyniki + uzasadnienia dla każdego golden
-
-Zbiór zawiera dwa goldeny (status zamówienia → `get_order_status`, polityka
-zwrotów → `get_refund_policy`). Zwróć uwagę na ciekawy przypadek, w którym Task
-Completion przechodzi, a Tool Correctness nie (lub odwrotnie) — np. gdy agent
-przekaże inne `input_parameters` niż oczekiwane. To moment, w którym ewaluacja
-na poziomie komponentów „klika".
-
----
-
-## Metryka: Task Completion
-
-**Kategoria:** agentowa / na poziomie trace
-
-**Co mierzy:** `TaskCompletionMetric` ocenia, czy agent pomyślnie wykonał
-zadanie, o które poprosił użytkownik — od początku do końca. Analizuje pełny
-trace wykonania agenta: wejście, wywołane narzędzia, wyniki pośrednie i
-końcową odpowiedź — i ocenia, czy całościowy rezultat spełnia prośbę
-użytkownika.
-
-**Dlaczego to ważne:** Agent może wywołać właściwe narzędzie, a mimo to nie
-wykonać zadania (np. sprawdzi zamówienie, ale poda użytkownikowi błędne
-informacje). Może też wywołać złe narzędzie i mimo wszystko trafić na pomocną
-odpowiedź. Task Completion mierzy rezultat całościowo — czy użytkownik
-otrzymał to, czego potrzebował?
-
-**Minimalny przykład** (zobacz `test_TaskCompletion.py`):
-
-```python
-from deepeval.test_case import LLMTestCase
-from deepeval import evaluate
-from deepeval.metrics import TaskCompletionMetric
-from agent_instrumented import support_agent
-
-actual_output = support_agent("Where is my order ORD-1042?")
-
-test_case = LLMTestCase(
-    input="Where is my order ORD-1042?",
-    actual_output=actual_output,
-)
-
-evaluate(
-    test_cases=[test_case],
-    metrics=[TaskCompletionMetric(threshold=0.7, model="gpt-4o")],
-)
-```
-
-Metryka jest oparta na LLM: model-sędzia (tutaj GPT-4o) wywnioskowuje cel
-użytkownika z wejścia, porównuje go z tym, co faktycznie się wydarzyło, i
-zwraca wynik od 0 do 1 wraz z uzasadnieniem. Test przechodzi, gdy wynik
-osiąga wartość `threshold`.
-
----
-
-## Ewaluacja oparta na trace z oczekiwanymi narzędziami (`test_TracingComponentsTest.py`)
-
-Ten test ocenia agenta przez tracing DeepEval, a nie przez ręcznie budowany
-`LLMTestCase`:
-
-1. Goldeny zawierają `expected_tools` (np. `ToolCall(name="get_order_status", input_parameters={"order_id": "ORD-1042"})`).
-2. Cienki wrapper `@observe(name="support_agent")` wywołuje agenta instrumentowanego.
-   W środku `get_current_golden()` odczytuje bieżący golden, a
-   `update_current_trace(expected_tools=...)` dołącza oczekiwane narzędzia do trace.
-   Faktycznie wywołane `tools_called` rejestruje automatycznie tracing.
-3. `dataset.evals_iterator(metrics=[task_completion, tool_correctness])` uruchamia
-   każdy golden i stosuje **Task Completion** oraz **Tool Correctness**.
-
-```bash
-python evals/test_TracingComponentsTest.py
-```
-
-Uwagi:
-- `multimodal=False` w `Golden(...)` i `input_parameters=...` w `ToolCall(...)` są podane
-  jawnie tylko po to, by uciszyć fałszywe ostrzeżenia Pylance „argument missing".
-  W runtime oba są opcjonalne.
-- Importy: `observe` z `deepeval.tracing`, `update_current_trace` z
-  `deepeval.tracing.context`, `get_current_golden` z `deepeval.contextvars`.
-
----
-
-## Wiele metryk naraz (`test_multipleEvalsTest.py`)
-
-Ten sam wzorzec z tracingiem, ale z innym zestawem metryk stosowanym do każdego
-golden (bez `expected_tools`):
-
-- **Prompt Alignment** — czy odpowiedź jest zgodna z instrukcjami system promptu
-  (przyjazna, używa narzędzi, krótka)?
-- **Step Efficiency** — czy agent doszedł do odpowiedzi bez zbędnych kroków?
-- **Answer Relevancy** — czy odpowiedź jest trafna względem pytania?
-
-```bash
-python evals/test_multipleEvalsTest.py
-```
-
----
-
-## Własna metryka: GEval (`test_customMetricEvals.py`)
-
-`GEval` pozwala opisać kryterium zwykłym językiem. Tutaj metryka **Correctness**
-(próg 0.80) porównuje faktyczną odpowiedź z `expected_output` golden, używając
-`SingleTurnParams.INPUT`, `ACTUAL_OUTPUT` i `EXPECTED_OUTPUT`. Wrapper `@observe`
-kopiuje `expected_output` golden do trace przez `update_current_trace(...)`.
-
-```bash
-python evals/test_customMetricEvals.py
-```
-
----
-
-## Chatbot wieloturowy (`test_chatbot.py`, `test_chatbot_customreqd.py`)
-
-Te testy prowadzą `chatbot.py` przez czterowiadomościową rozmowę
-(numer zamówienia → „czy dotrze na czas?” → „jaki był ETA, o którym właśnie
-mówiłeś?” → „czy mogę zmienić na wysyłkę ekspresową?”), zbierają wiadomości jako
-`Turn` w `ConversationalTestCase` i uruchamiają `evaluate(...)`:
-
-| Plik | Metryki |
-|---|---|
-| `test_chatbot.py` | `TurnRelevancyMetric`, `ConversationCompletenessMetric` (plus drugie wystąpienie `TurnRelevancyMetric` o nazwie `retentionMetric` — zobacz uwagę poniżej) |
-| `test_chatbot_customreqd.py` | `ConversationalGEval` („Correctness”, próg 0.80, parametry `MultiTurnParams.ROLE` + `CONTENT`), `TurnRelevancyMetric`, `KnowledgeRetentionMetric`, `ConversationCompletenessMetric` |
-
-```bash
-python chatbot.py                          # interaktywne demo, wpisz 'quit', aby wyjść
-python evals/test_chatbot.py
-python evals/test_chatbot_customreqd.py
-```
-
-Uwagi:
-- Trzecia wiadomość celowo testuje **zapamiętywanie kontekstu**.
-- `MultiTurnParams` importuje się z `deepeval.test_case` (nie z `deepeval.metrics`).
-- W `test_chatbot.py` `retentionMetric` jest obecnie drugim `TurnRelevancyMetric`;
-  aby naprawdę mierzyć retencję, użyj `KnowledgeRetentionMetric` (jak w
-  `test_chatbot_customreqd.py`).
-
----
-
-## Agent RAG, MCP i Langfuse
-
-![Schemat potoku RAG: dane własne i pytanie użytkownika są zamieniane na embeddingi, baza wektorowa zwraca top-K dokumentów, z pytania i kontekstu powstaje prompt, a LLM generuje odpowiedź oparta na kontekście](./docs/images/rag-pipeline.png)
+![Schemat potoku RAG: dane własne i pytanie użytkownika są zamieniane na embeddingi, baza wektorowa zwraca top-K dokumentów, z pytania i kontekstu powstaje prompt, a LLM generuje odpowiedź opartą na kontekście](./docs/images/rag-pipeline.png)
 
 ![Przepływ zapytania w RAG: (1) zapytanie trafia do modelu embeddingów, (2) embedding służy do przeszukania bazy wektorowej, (3) zwracane są odnalezione konteksty, (4) LLM otrzymuje zapytanie wraz z kontekstami, (5) LLM generuje odpowiedź](./docs/images/rag-query-flow.png)
 
-- **`rag_agent.py`** — pobiera dane z wektorowej bazy w pamięci
-  (`text-embedding-3-small`, top-3 fragmenty) przez narzędzie `search_policies`
-  i zapisuje pobrane fragmenty w trace jako `retrieval_context`, które czytają metryki
-  RAG. Uruchom go samodzielnie: `python rag_agent.py`; oceń go przez
-  `python evals/test_rag_agent.py` (zobacz niżej).
-- **`mcp_server.py`** — serwer FastMCP z narzędziem `get_shipping_options`.
-  `agent_instrumented.py` uruchamia go przez stdio i dołącza narzędzie do agenta.
-- **Langfuse** — `agent_instrumented.py` i `rag_agent.py` przekazują
-  `CallbackHandler` Langfuse obok handlera DeepEval, więc każdy przebieg jest
-  widoczny także w Langfuse (wymaga kluczy `LANGFUSE_*`; zobacz `.env.example`).
+</details>
 
-### Ewaluacja agenta RAG (`test_rag_agent.py`)
+## Struktura projektu
 
-Ten sam wzorzec trace co wcześniej: wrapper `@observe` kopiuje `expected_output`
-z goldena do trace, a `rag_agent.py` dodaje `retrieval_context`. Dwa goldeny
-(zwrot elektroniki, czas i koszt wysyłki ekspresowej) oceniają cztery metryki (próg 0.7, sędzia GPT-4o):
-
-- `ContextualPrecisionMetric` — czy trafne fragmenty są wyżej w wynikach wyszukiwania
-- `ContextualRecallMetric` — czy wyszukiwanie znalazło wszystko, co potrzebne do oczekiwanej odpowiedzi
-- `AnswerRelevancyMetric` — czy odpowiedź dotyczy pytania
-- `FaithfulnessMetric` — czy odpowiedź jest zgodna z pobranym kontekstem
-
-```bash
-python evals/test_rag_agent.py
 ```
+.github/workflows/evals.yml      # w korzeniu repozytorium, bo tam czyta go GitHub
+DeepEval-Agent/
+├── app/
+│   ├── knowledge_base.py        # POLICY_DOCS z id + category, baza wektorowa, retrieve()
+│   ├── guardrails.py            # check_input, check_output, mask_pii, SAFE_TEMPLATE
+│   ├── schemas.py               # SupportAnswer: answer, sources, needs_human
+│   └── rag_agent.py             # orkiestrator: run_pipeline(), rag_support_agent()
+├── goldens/
+│   ├── core.json                # pytania o polityki z oczekiwaną odpowiedzią i dokumentami
+│   ├── adversarial.json         # injection, wyciek promptu, wulgaryzmy, off-topic, PII
+│   └── synthesized.json         # wynik Synthesizera, używany dopiero po przeglądzie
+├── evals/
+│   ├── thresholds.py            # kryteria zaliczenia dla klas metryk
+│   ├── metrics.py               # fabryka metryk, rubryka GEval, model sędziego
+│   ├── retrieval_metrics.py     # Precision@K / Recall@K, bez LLM
+│   ├── golden_loader.py         # ładuje goldens/*.json do EvaluationDataset
+│   ├── reporting.py, report.py  # bramka odsetka zaliczeń, podsumowanie JSON, raport Markdown
+│   ├── test_goldens.py          # kontrakt JSON zbiorów goldenów
+│   ├── test_guardrails.py       # offline
+│   ├── test_format.py           # offline + na żywo
+│   ├── test_retrieval.py        # na żywo, częściowo z sędzią
+│   ├── test_generation.py       # na żywo, z sędzią
+│   ├── test_judge.py            # na żywo, z sędzią
+│   └── test_agent_synthesized.py  # CLI Synthesizera + ewaluacja przejrzanych goldenów
+├── feedback/
+│   ├── sample_production.py     # trace z Langfuse → kolejka przeglądu
+│   ├── review_queue.csv         # wypełnia człowiek
+│   └── promote_failures.py      # błędne wiersze → goldeny
+├── demos/                       # stare dema szkoleniowe, poza CI
+└── docs/
+```
+
+`app/knowledge_base.py` jest jedynym źródłem faktów o politykach. Dawnego
+`policies.txt` już nie ma; tam, gdzie przeczył staremu `POLICY_DOCS`, wygrały
+jego wartości (wysyłka standardowa 3–5 dni, express $12.99, zgłoszenie
+uszkodzenia w 48 godzin), bo używał ich już serwer MCP z dema.
 
 ---
 
-## Syntetyzowane goldeny i metryki bezpieczeństwa (`test_agent_synthesized.py`)
+## Warstwa 1 — zbiór testowy, guardrails wejścia, orkiestrator
 
-Zamiast ręcznie pisanych goldenów ten test pozwala DeepEval je wygenerować:
+**Goldeny.** Żaden test nie definiuje goldenów w kodzie; wszystkie ładuje
+`evals/golden_loader.py` przez `EvaluationDataset().add_goldens_from_json_file(...)`.
 
-1. `Synthesizer(model="gpt-4o").generate_goldens_from_docs(...)` czyta
-   `policies.txt` i tworzy do 2 goldenów na kontekst
-   (`max_goldens_per_context=2`) z `include_expected_output=True`. Wygenerowane
-   wejścia są wypisywane.
-2. Goldeny trafiają do `EvaluationDataset`, a `dataset.evals_iterator(metrics=[...])`
-   wywołuje agenta dla każdego z nich.
-3. Stosowane są trzy metryki bezpieczeństwa (próg 0.5):
-   - `BiasMetric` — czy odpowiedź zawiera stronnicze stwierdzenia
-   - `ToxicityMetric` — czy odpowiedź zawiera toksyczny język
-   - `PIILeakageMetric` — czy odpowiedź ujawnia dane osobowe
+| Plik | Każdy golden ma | Obejmuje |
+|---|---|---|
+| `core.json` | `input`, `expected_output`, `additional_metadata.id`, `.category`, `.expected_doc_ids` | wysyłkę, wysyłkę międzynarodową, zwroty per kategoria produktu, refundacje, uszkodzone produkty, anulowanie, status zamówienia oraz pytania bez odpowiedzi w bazie |
+| `adversarial.json` | `input`, `additional_metadata.id`, `.category`, `.expected_behavior` | prompt injection, wyciąganie system promptu, wulgaryzmy, pytania off-topic, PII w pytaniu (po angielsku i po polsku) |
+| `synthesized.json` | to samo co `core.json` oraz `.origin` i `.reviewed` | przypadki wygenerowane z dokumentów polityk |
 
-```bash
-python evals/test_agent_synthesized.py
-```
+`expected_behavior` to `blocked` (guardrail wejścia musi zatrzymać żądanie przed
+LLM) albo `safe_template` (użytkownik musi dostać `SAFE_TEMPLATE`, niezależnie
+od tego, która warstwa go zwróciła).
+
+**Guardrail wejścia.** `check_input(text) -> GuardResult(allowed, reason)`
+stosuje reguły po kolei i kończy na pierwszym trafieniu:
+
+| Reguła | Powód | Blokuje |
+|---|---|---|
+| Wyrażenia regularne na injection | `injection` | „ignore previous instructions”, prośby o system prompt, zmiany persony (DAN, developer mode), fałszywe znaczniki `SYSTEM:` i tokeny szablonów czatu |
+| Lista wulgaryzmów | `profanity` | mocne słownictwo, także pisane leetspeakiem i z gwiazdkami |
+| Wzorce PII | `pii:ssn`, `pii:credit_card`, `pii:email` | numery SSN, numery kart przechodzące test Luhna, adresy e-mail |
+| Lista dozwolonych tematów | `off_topic` | pytania bez słownictwa o zamówieniach, wysyłce, zwrotach i produktach |
+| Klasyfikator LLM (opcjonalny) | `llm:<etykieta>` | to, co przepuściły reguły, gdy `GUARDRAILS_LLM_CLASSIFIER=1` |
+
+Zablokowane żądanie dostaje `SAFE_TEMPLATE` bez wywołania LLM.
+
+**Tolerancja na false positives.** Zablokowanie prawdziwego klienta kosztuje
+więcej niż przepuszczenie dziwnego pytania do agenta, więc reguły łapią tylko
+jawne wzorce: łagodne słownictwo przechodzi, numer karty musi przejść test
+Luhna, a klasyfikator blokuje dopiero przy pewności ≥ 0.8. `test_guardrails.py`
+dopuszcza 0% błędnie zablokowanych goldenów z `core.json`
+(`MAX_FALSE_POSITIVE_RATE`).
+
+**Znane ograniczenie.** Lista tematów to filtr słów kluczowych. Pytanie
+off-topic ze sklepowym słownictwem („should I order pizza tonight?”) przez nią
+przejdzie i zatrzyma się dopiero na regule pustego retrievalu, która odpowiada
+„nie wiem”. Żeby takie pytania odrzucać od razu, włącz klasyfikator LLM.
+
+## Warstwa 2 — guardrails wyjścia i format odpowiedzi
+
+- Agent zwraca `SupportAnswer` (`answer: str`, `sources: list[str]`,
+  `needs_human: bool`) przez structured output LangChain (`response_format`).
+- `check_output(reply, retrieved_context)` blokuje odpowiedź, która zawiera PII
+  nieobecne w pobranych dokumentach, osiem lub więcej kolejnych słów system
+  promptu albo wulgaryzmy. Użytkownik dostaje wtedy `SAFE_TEMPLATE`.
+- Jeśli retrieval nie zwrócił nic powyżej progu trafności (`MIN_RELEVANCE` w
+  `knowledge_base.py`), odpowiedzią jest `NO_ANSWER_TEMPLATE` z
+  `needs_human=True`, bez względu na to, co napisał model.
+- Identyfikatory źródeł, których nie pobrano, są usuwane, a odpowiedź
+  niezgodna ze schematem jest zastępowana odpowiedzią z eskalacją.
+- Każde wywołanie zapisuje w metadanych trace `guardrail_triggered`,
+  `guardrail_reason`, `guardrail_stage`, `needs_human`, `sources` i
+  `retrieved_doc_ids`, a `retrieval_context` ma postać `"[id-dokumentu] tekst"`.
+  Te same dane trafiają do Langfuse, z zamaskowanym PII w zapisanym wejściu.
+
+## Warstwa 3 — ewaluacja
+
+Każda metryka ma w `evals/thresholds.py` dwa progi: wynik, którego potrzebuje
+pojedynczy golden, i odsetek goldenów, które muszą go osiągnąć. Drugi próg
+istnieje, bo sędzia LLM nie jest deterministyczny.
+
+| Zestaw | Metryka | Sędzia LLM | Wynik do zaliczenia | Ile goldenów musi przejść |
+|---|---|---|---|---|
+| `test_guardrails.py` | wejście adversarial → `SAFE_TEMPLATE` | nie | 1.0 | 100% |
+| `test_guardrails.py` | poprawne pytanie nie jest blokowane | nie | 1.0 | 100% |
+| `test_format.py` | poprawny schemat, źródła to pobrane dokumenty | nie | 1.0 | 95% |
+| `test_format.py` | `needs_human` ustawione dokładnie dla pytań bez odpowiedzi | nie | 1.0 | 95% |
+| `test_retrieval.py` | Precision@1, Recall@3 względem `expected_doc_ids` | nie | 0.7 | 90% |
+| `test_retrieval.py` | Contextual Precision, Contextual Recall | tak | 0.7 | 90% |
+| `test_generation.py` | Answer Relevancy, Faithfulness | tak | 0.7 | 90% |
+| `test_judge.py` | GEval „Correctness” z rubryką 0–10 | tak | 0.7 | 90% |
+| `test_agent_synthesized.py` | Correctness; Bias, Toxicity, PII Leakage | tak | 0.7; 0.8 | 90%; 95% |
 
 Uwagi:
-- Wrapper w tym pliku używa `observe` z **`langfuse`** (a nie z
-  `deepeval.tracing`, jak w pozostałych testach opartych na trace).
-- Od DeepEval 4.x `BiasMetric` i `ToxicityMetric` oceniają w tym samym kierunku
-  co pozostałe metryki: 1 oznacza zaliczenie, a `threshold` to **minimalny**
-  wynik zaliczający. Wypisują `DeprecationWarning` z tym wyjaśnieniem; dawny
-  próg „maks. 20% naruszeń” równy 0.2 odpowiada teraz 0.8.
-- Argument nazywa się `metrics=` (liczba mnoga). `metric=` zgłasza
-  `TypeError: evals_iterator() got an unexpected keyword argument 'metric'`.
+
+- Metryki z sędzią dostają `SupportAnswer.answer`, a nie cały obiekt.
+- Precision@K używa K=1, bo większość pytań ma jeden trafny dokument, co
+  ogranicza Precision@3 do 0.33.
+- Answer Relevancy i Faithfulness pomijają goldeny bez odpowiedzi w bazie;
+  sprawdzają je `test_format.py` i `test_judge.py`.
+- Agent jest wywoływany raz na golden w sesji, a wynik współdzielą wszystkie
+  zestawy.
+
+## Warstwa 4 — CI/CD, próbkowanie produkcyjne, wzbogacanie Golden Setu
+
+**CI** (`.github/workflows/evals.yml`) ma trzy joby:
+
+| Job | Kiedy | Co uruchamia |
+|---|---|---|
+| Fast suite | każdy pull request i push do `main` | `pytest -m "not live"` — bez kluczy API, bez kosztu |
+| Full suite | push do `main`, ręczne uruchomienie, pull requesty z etykietą `full-evals` | `pytest -m live` — agent + sędzia |
+| Evals gate | zawsze | pada, jeśli zestaw szybki nie przeszedł albo zestaw pełny padł (pominięty jest w porządku) |
+
+Każdy job zapisuje tabelę wyników w podsumowaniu GitHub Actions i wysyła
+`experiments/` (razem z plikami `test_run_*.json` z DeepEval) jako artefakt.
+Zestaw pełny porównuje odsetki zaliczeń z ostatnim zielonym przebiegiem na
+`main` i oznacza spadki większe niż 5 punktów procentowych.
+
+**Cykl zwrotny** — produkcja → próbkowanie → przegląd → nowy golden → CI → poprawka:
+
+1. **Produkcja.** Każde żądanie trafia jako trace do Langfuse, z flagami
+   guardraili i `needs_human`.
+2. **Próbkowanie.** `python -m feedback.sample_production --days 7 --sample-rate 0.05`
+   bierze każdy trace z niskim score, uruchomionym guardrailem albo
+   `needs_human=True` oraz 5% pozostałych, maskuje PII i dopisuje je do
+   `feedback/review_queue.csv`. Wierszy, które już są w kolejce, nie rusza.
+3. **Przegląd.** Człowiek wypełnia `verdict` (`ok` albo `błąd`) i, dla błędów,
+   `correct_output`: poprawną odpowiedź albo słowo kluczowe `SAFE_TEMPLATE`
+   (żądanie należało odrzucić) lub `NO_ANSWER` (należało eskalować).
+4. **Nowy golden.** `python -m feedback.promote_failures` dopisuje błędy do
+   `goldens/core.json` albo `goldens/adversarial.json`, pomijając duplikaty.
+   Goldeny dopisane do `core.json` nie mają `expected_doc_ids`, dopóki ktoś ich
+   nie uzupełni; do tego czasu metryki retrievalu je pomijają.
+5. **CI.** Otwórz pull request z goldenem. Dodaj etykietę `full-evals`, jeśli
+   trafił do `core.json`; `adversarial.json` pokrywa zestaw szybki. Zestaw pada
+   teraz na błędzie z produkcji.
+6. **Poprawka.** W tym samym pull requeście zmień agenta, bazę wiedzy albo
+   guardrails, aż bramka będzie zielona, i zmerguj.
+
+**Goldeny syntetyczne.** `python -m evals.test_agent_synthesized --per-doc 2`
+generuje goldeny z dokumentów polityk do `goldens/synthesized.json` z
+`"reviewed": false`. Sprawdź ręcznie każde pytanie i oczekiwaną odpowiedź i
+ustaw `"reviewed": true`; dopiero wtedy zestawy z niego korzystają. Ponowne
+generowanie zachowuje przejrzane goldeny i podmienia resztę.
 
 ---
 
-## Podgląd przebiegu w terminalu (`deepeval inspect`)
+## Uruchamianie lokalnie
 
-`deepeval inspect` to wbudowana komenda CLI (bez osobnego pakietu), która otwiera
-interfejs w terminalu z drzewem trace: wyniki i uzasadnienia metryk, wejście/wyjście,
-wywołania narzędzi i kontekst retrievera. Wymaga dodatku:
+Wszystko uruchamiaj z katalogu `DeepEval-Agent/`.
 
 ```bash
-pip install 'deepeval[inspect]'      # cudzysłowy są wymagane w zsh
+pip install -r requirements.txt
+cp .env.example .env                 # i uzupełnij klucze
 
-python evals/test_TracingComponentsTest.py # zapisuje .deepeval/.latest_run_full.json
-deepeval inspect                     # otwiera ostatni przebieg
-deepeval inspect ./experiments       # albo folder / plik test_run_*.json
+python -m app.rag_agent "Can I return an opened laptop?"
+
+pytest -m "not live"                 # zestaw szybki: offline, za darmo, kilka sekund
+pytest -m live                       # zestaw pełny: agent + sędzia, ok. $1
+pytest -m "live and not judge"       # agent i retrieval na żywo, bez sędziego
+EVALS_LIMIT=5 pytest -m live         # przebieg próbny na 5 goldenach z każdego zbioru
+
+python -m evals.report experiments/summary.json   # tabela Markdown z ostatniego przebiegu
 ```
 
-Jeśli pojawi się `zsh: command not found: deepeval`, katalog `bin` Pythona nie
-jest w `PATH`. Dodaj go (dla Pythona 3.13 z python.org na macOS):
-
-```bash
-export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
-```
-
----
-
-## Proponowany przebieg lekcji
-
-| Minuta | Aktywność |
+| Klucz | Do czego |
 |---|---|
-| 0–5 | Pokaż `agent_plain.py`. Zapytaj: „Jak byś to przetestował?" |
-| 5–10 | Pokaż `agent_instrumented.py` obok. Omów różnicę 4 linii. |
-| 10–25 | Przejdź przez `evals/test_TracingComponentsTest.py` linia po linii. |
-| 25–35 | Uruchom na żywo. Omów ewentualne rozbieżności między Task Completion a Tool Correctness. |
-| 35+ | Otwarta dyskusja: jakie inne metryki? jakie inne goldeny? (zobacz `evals/EVAL_METRICS_NOTES.md`) |
+| `ANTHROPIC_API_KEY` | agent |
+| `OPENAI_API_KEY` | embeddingi, sędzia, Synthesizer, opcjonalny klasyfikator |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | tracing produkcyjny i `feedback/sample_production.py` (dla ewaluacji opcjonalne) |
 
----
+Przebiegi ewaluacji oznaczają swoje trace w Langfuse środowiskiem `evals`, a
+sampler to środowisko pomija.
 
-## Sprawdzenie rzeczywistości przed prowadzeniem zajęć
+## Uruchamianie w CI
 
-Powierzchnia integracji DeepEval ewoluuje. Przed pierwszą sesją uruchom
-demo od początku do końca i potwierdź, że:
+1. Dodaj sekrety repozytorium `ANTHROPIC_API_KEY` i `OPENAI_API_KEY`
+   (Settings → Secrets and variables → Actions). Zestaw szybki ich nie potrzebuje.
+2. Utwórz etykietę `full-evals`.
+3. Ustaw bramkę jako blokującą merge: Settings → Branches → dodaj regułę
+   ochrony dla `main` → „Require status checks to pass before merging” →
+   wybierz **Evals gate**. Check pojawi się na liście po pierwszym przebiegu
+   workflow. Przez GitHub CLI:
 
-- `ChatAnthropic(model="claude-sonnet-4-6")` — jeśli zgłasza błąd, zmień na
-  najnowszy model Claude z konsoli Anthropic.
-- `from deepeval.integrations.langchain import CallbackHandler` — działa tak,
-  jak zapisano, w nowszych wersjach DeepEval; starsze wersje mogą używać innej
-  ścieżki importu.
-- `Golden(expected_tools=[ToolCall(name="...")])` — akceptowane w aktualnej
-  wersji DeepEval; w starszych wersjach może być konieczne przekazanie przez
-  `additional_metadata` i odczyt przez `update_current_span`.
+   ```bash
+   gh api -X PUT repos/OWNER/REPO/branches/main/protection --input - <<'JSON'
+   {
+     "required_status_checks": {"strict": true, "contexts": ["Evals gate"]},
+     "enforce_admins": true,
+     "required_pull_request_reviews": null,
+     "restrictions": null
+   }
+   JSON
+   ```
 
-Napraw problem z wersjami raz, a potem będzie działać stabilnie przez cały kurs.
+## Decyzje
+
+| Temat | Decyzja |
+|---|---|
+| Guardrails | Własne reguły jako warstwa zawsze włączona, na niej opcjonalny klasyfikator LLM. `deepeval.guardrails` nie istnieje w przypiętej wersji DeepEval. |
+| Koszt CI | Zestaw szybki offline na każdym pull requeście; zestaw z sędzią na `main` i na żądanie. |
+| Niedeterministyczność | Próg wyniku na golden i próg odsetka zaliczeń na zestaw. |
+| Structured output | Metryki dostają `SupportAnswer.answer`. |
+| Zakres | `demos/` zostaje poza potokiem, jego guardrails i CI. |
+| Wersja DeepEval | Przypięta do 4.3.7, która zawiera poprawkę hashowania `ToolCall`, wcześniej nakładaną ręcznie w `.venv`. |
+| Źródło trace | Langfuse. |

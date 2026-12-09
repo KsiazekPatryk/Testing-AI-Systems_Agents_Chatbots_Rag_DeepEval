@@ -5,111 +5,109 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Setup
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt      # versions are pinned; DeepEval 4.3.7
+cp .env.example .env                 # ANTHROPIC_API_KEY, OPENAI_API_KEY, optional LANGFUSE_*
 ```
 
-Create a `.env` file (already gitignored) with:
-```
-OPENAI_API_KEY=sk-...               # agent LLM + judge LLM (GPT-4o)
-CONFIDENT_API_KEY=confident_us_...  # optional: stream traces to Confident AI dashboard
-```
+Run every command from `DeepEval-Agent/`. Modules are run with `python -m`, so
+`app`, `evals` and `feedback` import each other as packages.
 
 ## Running
 
 ```bash
-# Phase 1 — tool-calling support agent
-python agent_instrumented.py          # sanity-check the agent alone
+python -m app.rag_agent "What is the return policy for electronics?"
 
-python test_agent.py                  # TaskCompletion + ToolCorrectness
-python test_agent_extended.py         # AnswerRelevancy + PromptAlignment + StepEfficiency
-python test_agent_correctness.py      # GEval correctness against expected_output
+pytest -m "not live"                 # offline suite: guardrails, format, tooling (no API calls)
+pytest -m live                       # agent + embeddings + LLM judge (about $1)
+pytest -m "live and not judge"       # live agent and retrieval, no judge
+EVALS_LIMIT=5 pytest -m live         # smoke run on 5 goldens per set
+python -m evals.report experiments/summary.json
 
-# Phase 2 — RAG agent
-python rag_agent.py                   # sanity-check the RAG agent alone
-python test_rag_agent.py              # AnswerRelevancy + Faithfulness + ContextualPrecision + ContextualRecall
-
-# Phase 3 — multi-turn chatbot
-python chatbot.py                     # sanity-check interactive chatbot (type 'quit' to exit)
-python test_chatbot.py                # KnowledgeRetention + RoleAdherence + TurnRelevancy + ConversationalGEval
-
-# Safety evals (reuses agent_instrumented.py)
-python test_safety.py                 # Bias + Toxicity + PIILeakage
+python -m evals.test_agent_synthesized --per-doc 2     # generate goldens/synthesized.json
+python -m feedback.sample_production --days 7          # Langfuse traces -> feedback/review_queue.csv
+python -m feedback.promote_failures --dry-run          # reviewed failures -> goldens
 ```
+
+Never run `pytest demos`: the files in `demos/evals/` are scripts that call LLMs
+at import time. `pytest.ini` excludes them.
 
 ## Project structure
 
-### Phase 1 — tool-calling support agent
-
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `agent_plain.py` | Baseline agent with two tools (`get_order_status`, `get_refund_policy`). No eval code — the "before" state shown to students. |
-| `agent_instrumented.py` | Identical to `agent_plain.py` plus 4 lines of DeepEval instrumentation. All test files import from here. |
-| `test_agent.py` | `TaskCompletionMetric` (GPT-4o judge) + `ToolCorrectnessMetric` (rule-based name match). Goldens carry `expected_tools`. |
-| `test_agent_extended.py` | `AnswerRelevancyMetric`, `PromptAlignmentMetric`, `StepEfficiencyMetric`. Goldens are input-only — no `expected_output` needed. |
-| `test_agent_correctness.py` | `GEval` (Correctness). Goldens carry `expected_output`. This is the non-RAG equivalent of expected-output evaluation. |
-
-### Phase 2 — RAG agent
-
-| File | Purpose |
-|---|---|
-| `rag_agent.py` | Customer-support agent backed by a 9-document in-memory vector store (`InMemoryVectorStore` + OpenAI embeddings). One tool: `search_policies`. Retrieved chunks are forwarded to the DeepEval trace as `retrieval_context`. |
-| `test_rag_agent.py` | `AnswerRelevancyMetric`, `FaithfulnessMetric`, `ContextualPrecisionMetric`, `ContextualRecallMetric`. Goldens carry `expected_output` (required by Precision/Recall). |
-
-### Phase 3 — multi-turn chatbot
-
-| File | Purpose |
-|---|---|
-| `chatbot.py` | Multi-turn customer-support chatbot using the OpenAI function-calling API directly (no LangChain). Manages its own tool-call loop and returns `(reply, history, tools_called)` per turn. Same two tools as the agent (`get_order_status`, `get_refund_policy`). |
-| `test_chatbot.py` | Conversational evaluation using `ConversationalTestCase` + `Turn` objects. Runs the chatbot live to generate assistant turns, then evaluates with `KnowledgeRetentionMetric`, `RoleAdherenceMetric`, `TurnRelevancyMetric`, and `ConversationalGEval`. Uses `evaluate()`, not `evals_iterator()`. |
-
-### Safety evals
-
-| File | Purpose |
-|---|---|
-| `test_safety.py` | `BiasMetric`, `ToxicityMetric`, `PIILeakageMetric` against `agent_instrumented.py`. Goldens are input-only and target edge cases: demographic framing, angry customer, SSN in input. |
+| `app/knowledge_base.py` | The only source of policy facts. `POLICY_DOCS` are LangChain `Document`s with `id` and `metadata["category"]`. Lazy `InMemoryVectorStore`; `retrieve()` drops hits below `MIN_RELEVANCE`. |
+| `app/guardrails.py` | `check_input`, `check_output`, `mask_pii`, `SAFE_TEMPLATE`, `GuardResult`. Rule layer plus an optional LLM classifier (`GUARDRAILS_LLM_CLASSIFIER=1`). |
+| `app/schemas.py` | `SupportAnswer(answer, sources, needs_human)`. |
+| `app/rag_agent.py` | Orchestrator. `run_pipeline()` returns a `PipelineResult` (answer + guardrail details + retrieved docs); `rag_support_agent()` returns only the `SupportAnswer`. |
+| `goldens/*.json` | `core`, `adversarial`, `synthesized`. Tests load them through `evals/golden_loader.py`; never define goldens in test code. |
+| `evals/thresholds.py` | `Gate(min_score, min_pass_rate)` per class of metric. |
+| `evals/metrics.py` | Metric factory, GEval rubric, `JUDGE_MODEL`, `evaluate_cases()`. |
+| `evals/retrieval_metrics.py` | `precision_at_k`, `recall_at_k` (no LLM). |
+| `evals/reporting.py`, `evals/report.py` | Pass-rate gate and `experiments/summary.json`; Markdown report with baseline comparison. |
+| `evals/test_*.py` | `test_goldens`, `test_guardrails` (offline); `test_format` (offline + live); `test_retrieval`, `test_generation`, `test_judge`, `test_agent_synthesized` (live). |
+| `feedback/` | `sample_production.py`, `review_queue.csv`, `promote_failures.py`. |
+| `demos/` | Legacy teaching demos (`agent_plain.py`, `agent_instrumented.py`, `chatbot.py`, `mcp_server.py`, `demos/evals/`). Outside the pipeline and CI; see `demos/README.md`. |
+| `../.github/workflows/evals.yml` | CI: fast suite, full suite, `Evals gate`. Lives at the repository root. |
 
 ## Architecture
 
-**Agent instrumentation pattern** (same in both `agent_instrumented.py` and `rag_agent.py`):
-1. `CallbackHandler()` — captures every LangChain LLM/tool span automatically
-2. `config={"callbacks": [deepeval_callback]}` on `.invoke()` — wires it in
-3. `@observe(name="...")` on the outer wrapper — creates the top-level trace
-4. `update_current_trace(...)` — explicitly sets `output`, `expected_output`, `expected_tools`, and `retrieval_context` from the current golden so DeepEval metrics can read them
+**Pipeline** (`app/rag_agent.py`):
 
-**Why `update_current_trace` is needed**: DeepEval 4.0.4 reads `expected_tools`, `expected_output`, and `retrieval_context` from the trace object, not directly from the golden. They must be copied in explicitly inside the `@observe`-wrapped function using `get_current_golden()`.
+```
+check_input -> blocked: SAFE_TEMPLATE (no LLM call)
+            -> allowed: agent.invoke (Claude + search_policies, response_format=SupportAnswer)
+                 -> nothing retrieved: NO_ANSWER_TEMPLATE, needs_human=True
+                 -> check_output -> blocked: SAFE_TEMPLATE
+                                 -> allowed: SupportAnswer
+```
 
-**Cross-vendor design**: GPT-4o is used as the impartial judge for all LLM-based metrics; the agent itself also runs on GPT-4o (switched from Claude after the Anthropic key was unavailable).
+**Models.** The agent is Claude Sonnet 4.6 (`AGENT_MODEL`); the judge is GPT-4o
+(`JUDGE_MODEL`). `evaluate_cases()` raises if they are the same model. Embeddings
+are OpenAI `text-embedding-3-small`.
 
-**Confident AI tracing**: adding `CONFIDENT_API_KEY` to `.env` is the only change needed to enable cloud tracing — no code changes required. DeepEval reads it automatically.
+**Lazy construction.** The vector store, the agent and the callbacks are built
+on first use, so importing `app` needs no API key and the offline suite can
+replace the agent with the `fake_agent` fixture from `evals/conftest.py`.
 
-**Chatbot evaluation pattern** (`chatbot.py` / `test_chatbot.py`):
-- Uses `ConversationalTestCase` + `Turn` objects instead of `Golden`
-- `run_conversation()` drives the chatbot live, collecting `Turn(role="user")` and `Turn(role="assistant", tools_called=[...])` pairs
-- `ToolCorrectnessMetric` cannot be used with `ConversationalTestCase`; tool quality is assessed via `ConversationalGEval` with `MultiTurnParams.TOOLS_CALLED`
-- Uses `evaluate()` (not `evals_iterator()`) since there is no golden to iterate over
+**Retrieved documents** are collected per request in a `ContextVar` that the
+`search_policies` tool appends to. Do not go back to a module-level global.
 
-## Metric reference
+**Tracing.** `_observed_pipeline` is wrapped in DeepEval's `@observe` and calls
+`update_current_trace(output, retrieval_context, metadata)`. When the
+`LANGFUSE_*` keys are set, `run_pipeline` opens a Langfuse span around it and
+updates that span through its handle. `get_client().update_current_span()` does
+not work there: inside DeepEval's `@observe` the current OpenTelemetry span
+belongs to DeepEval.
 
-| Metric | Needs `expected_output`? | Needs `retrieval_context`? | LLM judge? |
-|---|---|---|---|
-| `TaskCompletionMetric` | No | No | Yes |
-| `ToolCorrectnessMetric` | No | No | No (name match) |
-| `AnswerRelevancyMetric` | No | No | Yes |
-| `PromptAlignmentMetric` | No | No | Yes |
-| `StepEfficiencyMetric` | No | No | Yes |
-| `GEval` (Correctness) | **Yes** | No | Yes |
-| `FaithfulnessMetric` | No | **Yes** | Yes |
-| `ContextualPrecisionMetric` | **Yes** | **Yes** | Yes |
-| `ContextualRecallMetric` | **Yes** | **Yes** | Yes |
-| `KnowledgeRetentionMetric` | No | No | Yes |
-| `RoleAdherenceMetric` | No | No | Yes |
-| `TurnRelevancyMetric` | No | No | Yes |
-| `ConversationalGEval` | No | No | Yes |
-| `BiasMetric` | No | No | Yes |
-| `ToxicityMetric` | No | No | Yes |
-| `PIILeakageMetric` | No | No | Yes |
+**Evaluation pattern.** Suites do not use `evals_iterator()` or `assert_test()`.
+They run the pipeline once per golden (session fixture `core_results`), build
+`LLMTestCase`s from `SupportAnswer.answer` and call `evaluate()`, then
+`report.check(suite, metric, gate, outcomes)` asserts the pass rate. Add a new
+metric by adding a factory to `metrics.py`, a `Gate` to `thresholds.py` and one
+`report.check` call.
 
-## Known issues / patches
+**Markers.** `live` = needs API keys; `judge` = also uses the LLM judge. Tests
+without a marker must stay offline, because CI runs them on every pull request
+without secrets.
 
-- **DeepEval 4.0.4 `_make_hashable` bug**: `ToolMessage` objects in `tools_called` are unhashable, crashing `ToolCorrectnessMetric`. Patched directly in `.venv/lib/python3.12/site-packages/deepeval/test_case/llm_test_case.py` — the `else` branch now wraps `hash(obj)` in a try/except and falls back to `str(obj)`.
-- **`create_react_agent` deprecation**: migrated to `from langchain.agents import create_agent` with `system_prompt=` replacing `prompt=`. Requires the `langchain` base package (added to `requirements.txt`).
+## Conventions
+
+- Policy facts change only in `app/knowledge_base.py`; then update the affected
+  `expected_output`s in `goldens/core.json`.
+- Golden JSON files are written with `json.dumps(indent=2, ensure_ascii=False)`
+  so that `promote_failures.py` and the Synthesizer CLI produce small diffs.
+- `expected_doc_ids: []` means "unanswerable"; a missing key means "not
+  annotated yet" and is allowed only for goldens with `origin: production`.
+- Eval runs set `LANGFUSE_TRACING_ENVIRONMENT=evals`; `sample_production.py`
+  skips that environment.
+
+## Library notes
+
+- **Langfuse 5.3** has no trace-listing endpoint. `sample_production.py` reads
+  root observations with `api.observations.get_many(is_root_observation=True)`
+  and scores with `api.scores.get_many(fields="subject")`.
+- **DeepEval 4.3.7** has no `deepeval.guardrails` module. `BiasMetric` and
+  `ToxicityMetric` score like every other metric: 1 is a pass and `threshold` is
+  the minimum.
+- **LangChain 1.5**: `create_agent(..., response_format=SupportAnswer)` puts the
+  parsed object in `state["structured_response"]`.

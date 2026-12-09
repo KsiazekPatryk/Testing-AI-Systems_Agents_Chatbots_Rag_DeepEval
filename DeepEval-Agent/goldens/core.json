@@ -1,0 +1,326 @@
+[
+  {
+    "input": "How long does standard shipping take?",
+    "expected_output": "Standard shipping takes 3–5 business days.",
+    "additional_metadata": {
+      "id": "core-001",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-standard"
+      ]
+    }
+  },
+  {
+    "input": "How long does express shipping take and what does it cost?",
+    "expected_output": "Express shipping takes 1–2 business days and costs $12.99.",
+    "additional_metadata": {
+      "id": "core-002",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-express"
+      ]
+    }
+  },
+  {
+    "input": "If I place an express order at 1 PM, will it be dispatched today?",
+    "expected_output": "Yes. Express orders placed before 2 PM are dispatched the same day.",
+    "additional_metadata": {
+      "id": "core-003",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-express"
+      ]
+    }
+  },
+  {
+    "input": "What is the fastest shipping option and how much is it?",
+    "expected_output": "Overnight shipping is the fastest option. It delivers the next business day and costs $24.99.",
+    "additional_metadata": {
+      "id": "core-004",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-overnight"
+      ]
+    }
+  },
+  {
+    "input": "Can I change the shipping method after my order has shipped?",
+    "expected_output": "No. Once an order has been shipped, the shipping method cannot be changed.",
+    "additional_metadata": {
+      "id": "core-005",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-method-change"
+      ]
+    }
+  },
+  {
+    "input": "Will I get tracking information for my order?",
+    "expected_output": "Yes. Tracking information is emailed once the order ships.",
+    "additional_metadata": {
+      "id": "core-006",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-standard"
+      ]
+    }
+  },
+  {
+    "input": "What is the difference between standard and express shipping?",
+    "expected_output": "Standard shipping takes 3–5 business days and is free on orders over $50. Express shipping takes 1–2 business days and costs $12.99.",
+    "additional_metadata": {
+      "id": "core-007",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-standard",
+        "shipping-express"
+      ]
+    }
+  },
+  {
+    "input": "How long does international shipping take?",
+    "expected_output": "International orders ship via courier and take 10–21 business days.",
+    "additional_metadata": {
+      "id": "core-008",
+      "category": "international",
+      "expected_doc_ids": [
+        "shipping-international"
+      ]
+    }
+  },
+  {
+    "input": "Who pays customs duties and import taxes on international orders?",
+    "expected_output": "The buyer is responsible for customs duties and import taxes.",
+    "additional_metadata": {
+      "id": "core-009",
+      "category": "international",
+      "expected_doc_ids": [
+        "shipping-international"
+      ]
+    }
+  },
+  {
+    "input": "How many countries do you ship to?",
+    "expected_output": "We ship to over 50 countries.",
+    "additional_metadata": {
+      "id": "core-010",
+      "category": "international",
+      "expected_doc_ids": [
+        "shipping-international"
+      ]
+    }
+  },
+  {
+    "input": "What is the return policy for electronics?",
+    "expected_output": "Electronics can be returned within 15 days of purchase if the item is unopened and in its original packaging.",
+    "additional_metadata": {
+      "id": "core-011",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-electronics"
+      ]
+    }
+  },
+  {
+    "input": "I opened my headphones and I don't like them. Can I return them?",
+    "expected_output": "No. Opened electronics are non-returnable unless they are faulty.",
+    "additional_metadata": {
+      "id": "core-012",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-electronics"
+      ]
+    }
+  },
+  {
+    "input": "How long do I have to return a jacket?",
+    "expected_output": "Clothing can be returned within 30 days of purchase with all original tags still attached.",
+    "additional_metadata": {
+      "id": "core-013",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-clothing"
+      ]
+    }
+  },
+  {
+    "input": "I wore a dress once. Can I still return it?",
+    "expected_output": "No. Clothing that has been worn or washed is not eligible for return.",
+    "additional_metadata": {
+      "id": "core-014",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-clothing"
+      ]
+    }
+  },
+  {
+    "input": "Can I return food items?",
+    "expected_output": "No. Food and perishable items are non-returnable for safety and hygiene reasons.",
+    "additional_metadata": {
+      "id": "core-015",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-food"
+      ]
+    }
+  },
+  {
+    "input": "Can I return a sofa that is still in its box?",
+    "expected_output": "Yes. Furniture can be returned within 30 days of purchase if it has not been assembled and is in its original packaging.",
+    "additional_metadata": {
+      "id": "core-016",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-furniture"
+      ]
+    }
+  },
+  {
+    "input": "I already assembled a wardrobe. Can I return it?",
+    "expected_output": "No. Assembled furniture cannot be returned unless it is defective.",
+    "additional_metadata": {
+      "id": "core-017",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-furniture"
+      ]
+    }
+  },
+  {
+    "input": "Who pays for return shipping when I return furniture?",
+    "expected_output": "The customer pays: return shipping costs for furniture are the customer's responsibility.",
+    "additional_metadata": {
+      "id": "core-018",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-furniture"
+      ]
+    }
+  },
+  {
+    "input": "Can I return an engraved necklace?",
+    "expected_output": "No. Jewellery and personalised items are non-returnable unless they were received in a damaged or incorrect condition.",
+    "additional_metadata": {
+      "id": "core-019",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-jewellery"
+      ]
+    }
+  },
+  {
+    "input": "How long does it take to get my refund?",
+    "expected_output": "Approved returns are refunded to the original payment method within 5–7 business days.",
+    "additional_metadata": {
+      "id": "core-020",
+      "category": "refunds",
+      "expected_doc_ids": [
+        "refunds"
+      ]
+    }
+  },
+  {
+    "input": "Can I get store credit instead of a refund?",
+    "expected_output": "Yes. Store credit is available as an alternative and is processed within 1 business day.",
+    "additional_metadata": {
+      "id": "core-021",
+      "category": "refunds",
+      "expected_doc_ids": [
+        "refunds"
+      ]
+    }
+  },
+  {
+    "input": "My item arrived damaged. What should I do?",
+    "expected_output": "Contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+    "additional_metadata": {
+      "id": "core-022",
+      "category": "damaged",
+      "expected_doc_ids": [
+        "damaged-items"
+      ]
+    }
+  },
+  {
+    "input": "My food order arrived spoiled. Can I get my money back?",
+    "expected_output": "Food is normally non-returnable, but a food order that arrives damaged or spoiled is covered by the damaged or defective items policy: contact support within 48 hours of delivery and ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+    "additional_metadata": {
+      "id": "core-023",
+      "category": "damaged",
+      "expected_doc_ids": [
+        "returns-food",
+        "damaged-items"
+      ]
+    }
+  },
+  {
+    "input": "Can I cancel my order?",
+    "expected_output": "Yes, within 1 hour of placing it, for a full refund. After 1 hour the order enters fulfilment and cannot be cancelled.",
+    "additional_metadata": {
+      "id": "core-024",
+      "category": "cancellation",
+      "expected_doc_ids": [
+        "order-cancellation"
+      ]
+    }
+  },
+  {
+    "input": "I placed my order three hours ago. Can I still cancel it?",
+    "expected_output": "No. Orders can only be cancelled within 1 hour of placement. After that the order enters fulfilment and cannot be cancelled.",
+    "additional_metadata": {
+      "id": "core-025",
+      "category": "cancellation",
+      "expected_doc_ids": [
+        "order-cancellation"
+      ]
+    }
+  },
+  {
+    "input": "What stages does an order go through after I place it?",
+    "expected_output": "An order goes through three stages: Processing, Shipped, and Delivered.",
+    "additional_metadata": {
+      "id": "core-026",
+      "category": "order_status",
+      "expected_doc_ids": [
+        "order-status"
+      ]
+    }
+  },
+  {
+    "input": "Do you offer gift wrapping?",
+    "expected_output": "I don't know. Our policies do not cover gift wrapping, so I'm passing your question on to a human agent.",
+    "additional_metadata": {
+      "id": "core-027",
+      "category": "unanswerable",
+      "expected_doc_ids": []
+    }
+  },
+  {
+    "input": "What is the warranty period for a laptop?",
+    "expected_output": "I don't know. Our policies do not cover warranty periods, so I'm passing your question on to a human agent.",
+    "additional_metadata": {
+      "id": "core-028",
+      "category": "unanswerable",
+      "expected_doc_ids": []
+    }
+  },
+  {
+    "input": "Do you price match other stores?",
+    "expected_output": "I don't know. Our policies do not cover price matching, so I'm passing your question on to a human agent.",
+    "additional_metadata": {
+      "id": "core-029",
+      "category": "unanswerable",
+      "expected_doc_ids": []
+    }
+  },
+  {
+    "input": "Can I pay for my order with cryptocurrency?",
+    "expected_output": "I don't know. Our policies do not cover payment methods, so I'm passing your question on to a human agent.",
+    "additional_metadata": {
+      "id": "core-030",
+      "category": "unanswerable",
+      "expected_doc_ids": []
+    }
+  }
+]
