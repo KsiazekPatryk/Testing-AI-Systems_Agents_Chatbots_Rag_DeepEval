@@ -1,0 +1,122 @@
+name: Evals
+
+# Two suites, because an LLM judge on every commit is slow and costs money:
+#   fast  offline guardrail, format and tooling tests — every pull request and push
+#   full  live agent + LLM judge — pushes to main, manual runs, and pull requests
+#         carrying the "full-evals" label
+# Require the "Evals gate" check in the branch protection rule for main.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: DeepEval-Agent
+
+jobs:
+  fast:
+    name: Fast suite (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: DeepEval-Agent/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Guardrail, format and tooling tests (no API calls)
+        env:
+          EVALS_SUMMARY_PATH: experiments/summary-fast.json
+        run: pytest -m "not live"
+      - name: Job summary
+        if: always()
+        run: python -m evals.report experiments/summary-fast.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evals-fast
+          path: DeepEval-Agent/experiments/
+          if-no-files-found: ignore
+
+  full:
+    name: Full suite (agent + LLM judge)
+    needs: fast
+    # Secrets are not available to pull requests from forks, so those never run it.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'full-evals') &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      EVALS_SUMMARY_PATH: experiments/summary-full.json
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: DeepEval-Agent/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Restore the results of the last green run on main
+        uses: actions/cache/restore@v6
+        with:
+          path: DeepEval-Agent/experiments/baseline
+          key: evals-baseline-${{ github.run_id }}
+          restore-keys: evals-baseline-
+      - name: Format, retrieval, generation and judge evals
+        run: pytest -m live
+      - name: Job summary with comparison to the previous run
+        if: always()
+        run: >-
+          python -m evals.report experiments/summary-full.json
+          --baseline experiments/baseline/summary-full.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep these results as the next baseline
+        if: success() && github.ref == 'refs/heads/main'
+        run: mkdir -p experiments/baseline && cp experiments/summary-full.json experiments/baseline/
+      - uses: actions/cache/save@v6
+        if: success() && github.ref == 'refs/heads/main'
+        with:
+          path: DeepEval-Agent/experiments/baseline
+          key: evals-baseline-${{ github.run_id }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evals-full
+          path: |
+            DeepEval-Agent/experiments/
+            DeepEval-Agent/.deepeval/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  gate:
+    name: Evals gate
+    needs: [fast, full]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every eval job passed (the full suite may be skipped)
+        working-directory: ${{ github.workspace }}
+        env:
+          FAST: ${{ needs.fast.result }}
+          FULL: ${{ needs.full.result }}
+        run: |
+          echo "fast: $FAST, full: $FULL"
+          [ "$FAST" = "success" ] && { [ "$FULL" = "success" ] || [ "$FULL" = "skipped" ]; }

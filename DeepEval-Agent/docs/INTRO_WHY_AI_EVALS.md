@@ -73,7 +73,7 @@ These failures require **conversational metrics**: KnowledgeRetention, RoleAdher
 
 A RAG Agent doesn't rely on the LLM's training data to answer questions. Instead, it first **retrieves** relevant documents from a knowledge base, then uses those documents as context to generate an answer.
 
-**Example from our codebase:** `rag_agent.py` has a vector store loaded with 9 policy documents (shipping, returns, cancellation, etc.). When a user asks "What is the return policy for electronics?", the agent:
+**Example from our codebase:** `app/rag_agent.py` has a vector store loaded with the 14 policy documents from `app/knowledge_base.py` (shipping, returns, cancellation, etc.). When a user asks "What is the return policy for electronics?", the agent:
 1. **Retrieves** the top 3 most relevant policy documents from the vector store.
 2. **Reads** those documents.
 3. **Generates** an answer based on the retrieved content.
@@ -84,7 +84,7 @@ A RAG Agent doesn't rely on the LLM's training data to answer questions. Instead
 - **Incomplete retrieval:** The knowledge base has the answer, but the retriever failed to surface the right document.
 - **Irrelevant answer:** The retrieved documents are fine but the agent goes off-topic in its response anyway.
 
-RAG testing requires a specialized set of metrics (Faithfulness, ContextualPrecision, ContextualRecall, AnswerRelevancy) covered in `test_rag_agent.py`.
+RAG testing requires a specialized set of metrics (Faithfulness, ContextualPrecision, ContextualRecall, AnswerRelevancy) covered in `evals/test_retrieval.py` and `evals/test_generation.py`.
 
 ---
 
@@ -491,7 +491,7 @@ Takie błędy wymagają **metryk konwersacyjnych**: KnowledgeRetention, RoleAdhe
 
 Agent RAG nie polega na wiedzy z treningu LLM, aby odpowiadać na pytania. Zamiast tego najpierw **wyszukuje** odpowiednie dokumenty w bazie wiedzy, a potem używa ich jako kontekstu do wygenerowania odpowiedzi.
 
-**Przykład z naszego kodu:** `rag_agent.py` ma magazyn wektorowy z 9 dokumentami polityk (wysyłka, zwroty, anulowanie itd.). Gdy użytkownik pyta „Jaka jest polityka zwrotów dla elektroniki?", agent:
+**Przykład z naszego kodu:** `app/rag_agent.py` ma magazyn wektorowy z 14 dokumentami polityk z `app/knowledge_base.py` (wysyłka, zwroty, anulowanie itd.). Gdy użytkownik pyta „Jaka jest polityka zwrotów dla elektroniki?", agent:
 1. **Wyszukuje** 3 najbardziej trafne dokumenty polityk z magazynu wektorowego.
 2. **Czyta** te dokumenty.
 3. **Generuje** odpowiedź na podstawie pobranej treści.
@@ -502,7 +502,7 @@ Agent RAG nie polega na wiedzy z treningu LLM, aby odpowiadać na pytania. Zamia
 - **Niepełne wyszukiwanie:** Baza wiedzy zawiera odpowiedź, ale mechanizm wyszukiwania nie wyciągnął właściwego dokumentu.
 - **Nietrafna odpowiedź:** Pobrane dokumenty są w porządku, ale agent mimo to odpowiada nie na temat.
 
-Testowanie RAG wymaga wyspecjalizowanego zestawu metryk (Faithfulness, ContextualPrecision, ContextualRecall, AnswerRelevancy) opisanych w `test_rag_agent.py`.
+Testowanie RAG wymaga wyspecjalizowanego zestawu metryk (Faithfulness, ContextualPrecision, ContextualRecall, AnswerRelevancy) opisanych w `evals/test_retrieval.py` i `evals/test_generation.py`.
 
 ---
 

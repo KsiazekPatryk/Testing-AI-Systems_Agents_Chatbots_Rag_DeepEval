@@ -1,0 +1,434 @@
+[
+  {
+    "input": "Can I change the shipping method after my order has been dispatched?",
+    "expected_output": "Once an order has been shipped, the shipping method cannot be changed.",
+    "context": [
+      "Shipping method change policy: Once an order has been shipped, the shipping method cannot be changed."
+    ],
+    "additional_metadata": {
+      "id": "syn-001",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-method-change"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "What should I do if my order arrives damaged?",
+    "expected_output": "If your order arrives damaged, contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund.",
+    "context": [
+      "Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund."
+    ],
+    "additional_metadata": {
+      "id": "syn-002",
+      "category": "returns",
+      "expected_doc_ids": [
+        "damaged-items"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How do I get a refund for a defective item from ShopEasy?",
+    "expected_output": "If an item arrives damaged or defective, contact ShopEasy support within 48 hours of delivery. They will arrange a free return and issue a full refund or send a replacement.",
+    "context": [
+      "Damaged or defective items policy: If an item arrives damaged or defective, customers should contact support within 48 hours of delivery. ShopEasy will arrange a free return and send a replacement or issue a full refund."
+    ],
+    "additional_metadata": {
+      "id": "syn-003",
+      "category": "returns",
+      "expected_doc_ids": [
+        "damaged-items"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return a personalized necklace if it arrives damaged or incorrect?",
+    "expected_output": "Yes, you can return a personalized necklace if it arrives in a damaged or incorrect condition.",
+    "context": [
+      "Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+    ],
+    "additional_metadata": {
+      "id": "syn-004",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-jewellery"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "What should I do if I got the wrong bracelet and it's non-returnable?",
+    "expected_output": "If you received the wrong bracelet, it is returnable because incorrect items are an exception to the non-returnable policy. Please inspect the item upon delivery and contact customer service for assistance.",
+    "context": [
+      "Jewellery return policy: Jewellery and personalised items are non-returnable unless received in a damaged or incorrect condition. Please inspect items upon delivery."
+    ],
+    "additional_metadata": {
+      "id": "syn-005",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-jewellery"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How long does it take to get a refund or store credit after a return is approved?",
+    "expected_output": "Approved returns are refunded to the original payment method within 5–7 business days, while store credit is processed within 1 business day.",
+    "context": [
+      "Refund policy: Approved returns are refunded to the original payment method within 5–7 business days. Store credit is available as an alternative and is processed within 1 business day."
+    ],
+    "additional_metadata": {
+      "id": "syn-006",
+      "category": "refunds",
+      "expected_doc_ids": [
+        "refunds"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I get my refund as store credit within 1 business day?",
+    "expected_output": "Yes, store credit is available as an alternative and is processed within 1 business day.",
+    "context": [
+      "Refund policy: Approved returns are refunded to the original payment method within 5–7 business days. Store credit is available as an alternative and is processed within 1 business day."
+    ],
+    "additional_metadata": {
+      "id": "syn-007",
+      "category": "refunds",
+      "expected_doc_ids": [
+        "refunds"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return a shirt I wore once if I still have the tags and it's within 30 days?",
+    "expected_output": "Items that have been worn are not eligible for return, even if it is within 30 days and the tags are still attached.",
+    "context": [
+      "Clothing return policy: Clothing items can be returned within 30 days of purchase with all original tags still attached. Items that have been worn or washed are not eligible for return."
+    ],
+    "additional_metadata": {
+      "id": "syn-008",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-clothing"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return a washed dress within the 30-day return policy?",
+    "expected_output": "Items that have been washed are not eligible for return, even within the 30-day return policy.",
+    "context": [
+      "Clothing return policy: Clothing items can be returned within 30 days of purchase with all original tags still attached. Items that have been worn or washed are not eligible for return."
+    ],
+    "additional_metadata": {
+      "id": "syn-009",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-clothing"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return an assembled chair within 30 days if it's not defective?",
+    "expected_output": "Assembled furniture cannot be returned unless it is defective.",
+    "context": [
+      "Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+    ],
+    "additional_metadata": {
+      "id": "syn-010",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-furniture"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "What are the return conditions and who pays for shipping if I return unassembled furniture within 30 days?",
+    "expected_output": "Unassembled furniture can be returned within 30 days of purchase if it is in its original packaging. The customer is responsible for return shipping costs.",
+    "context": [
+      "Furniture return policy: Furniture can be returned within 30 days of purchase provided it has not been assembled and is in its original packaging. Assembled furniture cannot be returned unless defective. Return shipping costs are the customer's responsibility."
+    ],
+    "additional_metadata": {
+      "id": "syn-011",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-furniture"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How long does standard shipping take for orders over $50, and do I get tracking info?",
+    "expected_output": "Standard shipping takes 3–5 business days for orders over $50, and you will receive tracking information via email once the order ships.",
+    "context": [
+      "Standard shipping policy: Standard shipping takes 3–5 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships."
+    ],
+    "additional_metadata": {
+      "id": "syn-012",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-standard"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Do I get free shipping if my order is over $50?",
+    "expected_output": "Yes, orders over $50 qualify for free standard shipping.",
+    "context": [
+      "Standard shipping policy: Standard shipping takes 3–5 business days. Orders over $50 qualify for free standard shipping. Tracking information is emailed once the order ships."
+    ],
+    "additional_metadata": {
+      "id": "syn-013",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-standard"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How much is overnight shipping and how long does it take?",
+    "expected_output": "Overnight shipping costs $24.99 and delivers the next business day.",
+    "context": [
+      "Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99."
+    ],
+    "additional_metadata": {
+      "id": "syn-014",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-overnight"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Is overnight shipping available for next business day delivery?",
+    "expected_output": "Yes, overnight shipping is available for next business day delivery and costs $24.99.",
+    "context": [
+      "Overnight shipping policy: Overnight shipping delivers the next business day and costs $24.99."
+    ],
+    "additional_metadata": {
+      "id": "syn-015",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-overnight"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How do I return spoiled or damaged food items?",
+    "expected_output": "Spoiled or damaged food items are handled under the damaged or defective items policy, as food and perishable items are non-returnable for safety and hygiene reasons.",
+    "context": [
+      "Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead."
+    ],
+    "additional_metadata": {
+      "id": "syn-016",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-food"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return food items if they're not perishable?",
+    "expected_output": "Food and perishable items are non-returnable for safety and hygiene reasons.",
+    "context": [
+      "Food return policy: Food and perishable items are non-returnable for safety and hygiene reasons. A food order that arrives damaged or spoiled is handled under the damaged or defective items policy instead."
+    ],
+    "additional_metadata": {
+      "id": "syn-017",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-food"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I cancel my order if it's been an hour and fulfillment has started?",
+    "expected_output": "After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need assistance.",
+    "context": [
+      "Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel."
+    ],
+    "additional_metadata": {
+      "id": "syn-018",
+      "category": "orders",
+      "expected_doc_ids": [
+        "order-cancellation"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I cancel my order within an hour for a full refund?",
+    "expected_output": "Yes, you can cancel your order within 1 hour of placement for a full refund.",
+    "context": [
+      "Order cancellation policy: Orders can be cancelled within 1 hour of placement for a full refund. After 1 hour, the order enters fulfilment and cannot be cancelled. Contact support immediately if you need to cancel."
+    ],
+    "additional_metadata": {
+      "id": "syn-019",
+      "category": "orders",
+      "expected_doc_ids": [
+        "order-cancellation"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How do I track my order with the order ID?",
+    "expected_output": "You can track your order by providing your order ID to the support agent, who will inform you of its current status: Processing, Shipped, or Delivered.",
+    "context": [
+      "Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent."
+    ],
+    "additional_metadata": {
+      "id": "syn-020",
+      "category": "orders",
+      "expected_doc_ids": [
+        "order-status"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Has my order been shipped yet? How do I check its status?",
+    "expected_output": "You can check the status of your order by providing your order ID to the support agent. Once an order is placed, it goes through the stages of Processing, Shipped, and Delivered.",
+    "context": [
+      "Order status policy: Orders are tracked by order ID. Once an order is placed it goes through three stages: Processing, Shipped, and Delivered. Customers can check their order status at any time by providing their order ID to the support agent."
+    ],
+    "additional_metadata": {
+      "id": "syn-021",
+      "category": "orders",
+      "expected_doc_ids": [
+        "order-status"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How long does express shipping take if I pay $12.99?",
+    "expected_output": "Express shipping takes 1–2 business days and costs $12.99.",
+    "context": [
+      "Express shipping policy: Express shipping takes 1–2 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+    ],
+    "additional_metadata": {
+      "id": "syn-022",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-express"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Does the $12.99 express shipping fee apply if I order before 2 PM?",
+    "expected_output": "Yes, the $12.99 express shipping fee applies regardless of the order time, but express orders placed before 2 PM are dispatched the same day.",
+    "context": [
+      "Express shipping policy: Express shipping takes 1–2 business days and costs $12.99. Express orders placed before 2 PM are dispatched the same day."
+    ],
+    "additional_metadata": {
+      "id": "syn-023",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-express"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return an opened faulty electronic item within 15 days?",
+    "expected_output": "Yes, you can return an opened faulty electronic item within 15 days.",
+    "context": [
+      "Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted."
+    ],
+    "additional_metadata": {
+      "id": "syn-024",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-electronics"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "Can I return unopened electronics within 15 days, and what if they're faulty?",
+    "expected_output": "Unopened electronics can be returned within 15 days of purchase. If the electronics are faulty, they can be returned even if opened.",
+    "context": [
+      "Electronics return policy: Electronics can be returned within 15 days of purchase, provided the item is unopened and in its original packaging. Opened electronics are non-returnable unless faulty. Returns outside the 15-day window are not accepted."
+    ],
+    "additional_metadata": {
+      "id": "syn-025",
+      "category": "returns",
+      "expected_doc_ids": [
+        "returns-electronics"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "How long does international shipping take with ShopEasy?",
+    "expected_output": "International orders with ShopEasy ship via courier and take 10–21 business days.",
+    "context": [
+      "International shipping policy: International orders ship via courier and take 10–21 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries."
+    ],
+    "additional_metadata": {
+      "id": "syn-026",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-international"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  },
+  {
+    "input": "What are the customs duties for electronics shipped to Germany?",
+    "expected_output": "Customs duties and import taxes for electronics shipped to Germany are the buyer's responsibility.",
+    "context": [
+      "International shipping policy: International orders ship via courier and take 10–21 business days. Customs duties and import taxes are the buyer's responsibility. We ship to over 50 countries."
+    ],
+    "additional_metadata": {
+      "id": "syn-027",
+      "category": "shipping",
+      "expected_doc_ids": [
+        "shipping-international"
+      ],
+      "origin": "synthesizer",
+      "reviewed": false
+    }
+  }
+]
