@@ -1,4 +1,6 @@
 deepeval
+deepteam
+sentry-sdk<3
 langfuse
 langchain
 langchain-openai
