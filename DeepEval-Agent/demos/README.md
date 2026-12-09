@@ -2,7 +2,7 @@
 
 > These are the original teaching demos: a tool-calling agent and a multi-turn
 > chatbot with stand-alone eval scripts. They are kept outside the guarded RAG
-> pipeline and its CI — see the [main README](../README.md) for that.
+> pipeline and its CI — see the [main README](../../README.md) for that.
 
 > 🇵🇱 **[Polska wersja tego dokumentu → poniżej](#wersja-polska)** · Wprowadzenie: [INTRO_WHY_AI_EVALS.md](../docs/INTRO_WHY_AI_EVALS.md)
 
@@ -240,7 +240,7 @@ Notes:
   `LANGFUSE_*` keys; see `../.env.example`).
 
 The RAG agent that used to live here is now the guarded pipeline in `../app/`,
-described in the [main README](../README.md).
+described in the [main README](../../README.md).
 
 ---
 
@@ -533,7 +533,7 @@ Uwagi:
   kluczy `LANGFUSE_*`; zobacz `../.env.example`).
 
 Agent RAG, który był tu wcześniej, to teraz potok z guardrails w `../app/`,
-opisany w [głównym README](../README.md#wersja-polska).
+opisany w [głównym README](../../README.md#-polski).
 
 ---
 

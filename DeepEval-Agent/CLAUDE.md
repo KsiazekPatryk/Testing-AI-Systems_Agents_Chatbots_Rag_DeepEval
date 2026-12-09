@@ -46,7 +46,7 @@ at import time. `pytest.ini` excludes them.
 | `evals/reporting.py`, `evals/report.py` | Pass-rate gate and `experiments/summary.json`; Markdown report with baseline comparison. |
 | `evals/test_*.py` | `test_goldens`, `test_guardrails` (offline); `test_format` (offline + live); `test_retrieval`, `test_generation`, `test_judge`, `test_agent_synthesized` (live). |
 | `feedback/` | `sample_production.py`, `review_queue.csv`, `promote_failures.py`. |
-| `README.md` | Plain-language overview for non-technical readers (EN + PL). Keep code names, commands and thresholds out of it; they belong in `docs/TECHNICAL.md`. |
+| `../README.md` | Repository README at the root (EN + PL, same structure in both): project description, tech stack, architecture, test types, feedback loop, run instructions, limits. Keep it in sync with `docs/TECHNICAL.md`, which holds the full detail. |
 | `docs/TECHNICAL.md` | Technical reference (EN + PL): layout, guardrail rules, metric table, CI setup, feedback scripts. |
 | `demos/` | Legacy teaching demos (`agent_plain.py`, `agent_instrumented.py`, `chatbot.py`, `mcp_server.py`, `demos/evals/`). Outside the pipeline and CI; see `demos/README.md`. |
 | `../.github/workflows/evals.yml` | CI: fast suite, full suite, `Evals gate`. Lives at the repository root. |

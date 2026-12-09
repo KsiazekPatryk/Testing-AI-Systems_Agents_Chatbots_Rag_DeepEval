@@ -1,6 +1,6 @@
 # Technical reference
 
-> 🇵🇱 **[Polska wersja → poniżej](#wersja-polska)** · Plain-language overview: [README](../README.md)
+> 🇵🇱 **[Polska wersja → poniżej](#wersja-polska)** · Plain-language overview: [README](../../README.md)
 
 A customer-support RAG agent for the fictional ShopEasy store, wrapped in
 guardrails and tested in four layers: a versioned golden set, input and output
@@ -315,7 +315,7 @@ sampler ignores that environment.
 
 # Dokumentacja techniczna
 
-> Opis prostym językiem: [README](../README.md#wersja-polska)
+> Opis prostym językiem: [README](../../README.md#-polski)
 
 Agent RAG obsługi klienta dla fikcyjnego sklepu ShopEasy, otoczony guardrails i
 testowany w czterech warstwach: wersjonowany zbiór goldenów, guardrails wejścia
